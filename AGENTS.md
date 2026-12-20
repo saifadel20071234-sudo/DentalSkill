@@ -35,5 +35,5 @@
 3. **XSS & Injection Prevention:** Never use `innerHTML` with user/API data. Always use parameterized DB queries.
 4. **Scope & Design Integrity:** Never alter the approved header, navigation, or design tokens without explicit user permission.
 5. **Verification Before Commit:** Run tests, type-checking, and linting before every commit/push.
-6. **Git Discipline:** Never run `git push`, `merge`, `rebase`, or destructive DB commands without explicit user approval.
+6. **Git Discipline:** Never run `force push`, `merge`, `rebase`, or destructive DB commands without explicit user approval. Standard verified `commit` + `push` to `origin/main` is pre-approved by the user for fast Vercel preview updates.
 7. **Always Ask on Taste & Multi-Option Choices:** Whenever a decision involves multiple valid options or personal taste (layout, visual style, component variants, UX flows), always present the choices and ask the user before implementing.

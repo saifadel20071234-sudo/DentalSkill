@@ -15,6 +15,21 @@ import {
 
 export type AuthRole = "guest" | "student" | "doctor" | "admin";
 
+export type DeviceStatus = "idle" | "in_progress" | "passed" | "locked";
+
+export interface DeviceAttemptRecord {
+  attempt: 1 | 2 | 3;
+  threshold: number;
+  score: number;
+  passed: boolean;
+  shape: number;
+  cusp: number;
+  surface: number;
+  occlusion: number;
+  tipAr: string;
+  tipEn: string;
+}
+
 export interface StudentProgress {
   examDone: boolean;
   studentVisited: boolean;
@@ -33,6 +48,10 @@ interface AppContextValue {
   markStudentVisited: () => void;
   completeDevice: (score: number) => void;
   deviceScore: number | null;
+  deviceAttempts: DeviceAttemptRecord[];
+  deviceStatus: DeviceStatus;
+  recordDeviceAttempt: (entry: DeviceAttemptRecord) => void;
+  resetDeviceAttempts: () => void;
   resetStudentJourney: () => void;
   students: StudentRecord[];
   approveStudent: (id: string, note?: string) => void;
@@ -65,6 +84,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>(INITIAL_AUDIT_LOGS);
   const [lastExamScore, setLastExamScore] = useState<number | null>(null);
   const [deviceScore, setDeviceScore] = useState<number | null>(null);
+  const [deviceAttempts, setDeviceAttempts] = useState<DeviceAttemptRecord[]>([]);
+  const [deviceStatus, setDeviceStatus] = useState<DeviceStatus>("idle");
   const [hydrated, setHydrated] = useState(false);
 
   // Restore session state cleanly on client
@@ -78,6 +99,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (parsed.progress) setProgress(parsed.progress);
         if (typeof parsed.lastExamScore === "number") setLastExamScore(parsed.lastExamScore);
         if (typeof parsed.deviceScore === "number") setDeviceScore(parsed.deviceScore);
+        if (Array.isArray(parsed.deviceAttempts)) setDeviceAttempts(parsed.deviceAttempts);
+        if (["idle", "in_progress", "passed", "locked"].includes(parsed.deviceStatus)) {
+          setDeviceStatus(parsed.deviceStatus);
+        }
       }
     } catch {
       // ignore storage errors
@@ -90,12 +115,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try {
       sessionStorage.setItem(
         "dentalskill_demo_state",
-        JSON.stringify({ locale, authRole, progress, lastExamScore, deviceScore })
+        JSON.stringify({ locale, authRole, progress, lastExamScore, deviceScore, deviceAttempts, deviceStatus })
       );
     } catch {
       // ignore storage errors
     }
-  }, [hydrated, locale, authRole, progress, lastExamScore, deviceScore]);
+  }, [hydrated, locale, authRole, progress, lastExamScore, deviceScore, deviceAttempts, deviceStatus]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -119,6 +144,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setProgress(DEFAULT_PROGRESS);
       setLastExamScore(null);
       setDeviceScore(null);
+      setDeviceAttempts([]);
+      setDeviceStatus("idle");
     }
   };
 
@@ -127,6 +154,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setProgress(DEFAULT_PROGRESS);
     setLastExamScore(null);
     setDeviceScore(null);
+    setDeviceAttempts([]);
+    setDeviceStatus("idle");
     try {
       sessionStorage.removeItem("dentalskill_demo_state");
     } catch {
@@ -148,10 +177,41 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setProgress((prev) => ({ ...prev, deviceDone: true }));
   };
 
+  const recordDeviceAttempt = (entry: DeviceAttemptRecord) => {
+    setDeviceAttempts((prev) => {
+      const next = [...prev.filter((a) => a.attempt !== entry.attempt), entry].sort(
+        (a, b) => a.attempt - b.attempt
+      );
+      const bestScore = Math.max(...next.map((a) => a.score));
+      if (entry.passed) {
+        setDeviceStatus("passed");
+        setDeviceScore(entry.score);
+        setProgress((p) => ({ ...p, deviceDone: true }));
+      } else if (next.length >= 3) {
+        setDeviceStatus("locked");
+        setDeviceScore(bestScore);
+        setProgress((p) => ({ ...p, deviceDone: true }));
+      } else {
+        setDeviceStatus("in_progress");
+        setDeviceScore(bestScore);
+      }
+      return next;
+    });
+  };
+
+  const resetDeviceAttempts = () => {
+    setDeviceAttempts([]);
+    setDeviceStatus("idle");
+    setDeviceScore(null);
+    setProgress((prev) => ({ ...prev, deviceDone: false }));
+  };
+
   const resetStudentJourney = () => {
     setProgress(DEFAULT_PROGRESS);
     setLastExamScore(null);
     setDeviceScore(null);
+    setDeviceAttempts([]);
+    setDeviceStatus("idle");
   };
 
   const approveStudent = (id: string, note?: string) => {
@@ -203,6 +263,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         markStudentVisited,
         completeDevice,
         deviceScore,
+        deviceAttempts,
+        deviceStatus,
+        recordDeviceAttempt,
+        resetDeviceAttempts,
         resetStudentJourney,
         students,
         approveStudent,
