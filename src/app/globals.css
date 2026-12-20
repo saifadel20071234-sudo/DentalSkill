@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy: #0B2545;
+  --color-navy-soft: #133563;
+  --color-navy-border: #1E3A5F;
+  --color-sky-bg: #EEF6FC;
+  --color-sky-primary: #0EA5E9;
+  --color-sky-accent: #38BDF8;
+  --color-sky-chip: #E0F2FE;
+  --color-sky-chip-text: #0369A1;
+  --color-sky-border: #BAE6FD;
+  --color-device: #0A192F;
+  --color-device-deep: #07111F;
+  --color-device-cyan: #22D3EE;
+  --color-success: #059669;
+  --color-warning: #D97706;
+  --color-danger: #DC2626;
+  --font-sans: "Dubai", var(--font-inter), "Inter", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+:root {
+  --bg: #EEF6FC;
+  --card: #FFFFFF;
+  --border: #BAE6FD;
+  --navy: #0B2545;
+  --primary: #0EA5E9;
+  --accent: #38BDF8;
+  --chip: #E0F2FE;
+  --chip-text: #0369A1;
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--navy);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth focus ring for accessibility */
+:focus-visible {
+  outline: 2px solid #0EA5E9;
+  outline-offset: 2px;
+}
+
+/* Thin subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #BAE6FD;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

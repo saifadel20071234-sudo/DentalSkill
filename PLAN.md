@@ -1,0 +1,42 @@
+# PLAN.md — DentalSkill AI Implementation Plan
+
+> Follows the **A-to-Z Vibe Coding Roadmap**: Phase 0 & 1 complete before any code scaffolding.
+
+---
+
+## Phase 0: Environment & Context (Done)
+- [x] Initialize Git on `main` and link `origin` (`https://github.com/saifadel20071234-sudo/DentalSkill.git`).
+- [x] Create `.gitignore` and `AGENTS.md`.
+- [x] Initial commit and push (`4a12492`).
+
+## Phase 1: Specification & Vision Unification (Done)
+- [x] Conduct `interview-me` requirements discovery.
+- [x] Unify Web Guide + Device Proposal + Brand Poster into `SPEC.md`.
+- [x] User selected final **UI/UX Design Direction:** `12. Navy & Light Sky (#0B2545 + #38BDF8)` + `02. Slim Icon Rail` (`#EEF6FC`, `#FFFFFF`, `#BAE6FD`, `#0B2545`, `#0EA5E9`, `#38BDF8`, `8px`, `Inter + Dubai`).
+
+---
+
+## Phase 2 & 3: Architecture & Design System (Done)
+- [x] Define **Design Tokens** (`12. Navy & Light Sky + 02. Slim Icon Rail` locked in `AGENTS.md`).
+- [ ] Define **Next.js App Router Structure** (`src/app`, `src/components`, `src/data/mockData.ts`, `src/context/LocaleContext.tsx`, `src/context/RoleContext.tsx`).
+- [ ] Design **Shared App Shell** (Responsive Header with `AR/EN` toggle + `Demo Role Switcher` + Sidebar/Mobile Bottom Nav).
+
+## Phase 4 (V1 — Complete Frontend): Incremental Implementation (Done)
+- [x] **Slice 1 — Foundation, Tokens & AppShell:** Next.js + Tailwind setup, i18n dictionary (`AR` + `EN`), `AppShell` (`02. Slim Icon Rail`, `Demo Role Switcher`, `AR/EN` toggle), and `12. Navy & Light Sky` tokens.
+- [x] **Slice 2 — Landing Page & Auth (`/`, `/login`):** Project Landing Page + University ID / Card Login screen.
+- [x] **Slice 3 — Student Portal (`/student/*`):** Dashboard (`2.5` rate, GPA), Stages (`1→2→3`), Profile & QR Link, Wrong Answers, and Performance History.
+- [x] **Slice 4 — Interactive MCQ Engine (`/student/exam`):** Timed quiz, auto-save indicator, and instant feedback with explanations.
+- [x] **Slice 5 — Practical Device Simulator (`/device`):** Dark navy-slate `#0A192F` 4-screen hardware simulator (`Login` → `Training` → `Error Alert` → `92% Result`).
+- [x] **Slice 6 — Doctor Portal (`/doctor/*`):** Student eligibility table, AI Carving Inspector (`Approve` / `Request Re-eval` / `Doctor Note`), and Question Bank management.
+- [x] **Slice 7 — Admin Portal (`/admin/*`):** Exam Control (`Open/Close/Archive/+1 Attempt`) & live Audit Logs viewer.
+- [x] **Slice 8 — Verification:** `tsc --noEmit` & `next build` passed with 0 errors across all 14 routes.
+
+---
+
+## Phase 5–9 (V2 — Deferred Until Doctor Approves V1)
+- [ ] PostgreSQL Schema & Connection Pooling (Neon).
+- [ ] Backend APIs + Server-Side RBAC & Auth (`Argon2id`, `HttpOnly` cookies, `MFA`).
+- [ ] Server-Side MCQ Grading & Stage-Gating Engine.
+- [ ] Device API (`Idempotency-Key`, `QR` Session Token) & CV Integration.
+- [ ] Security Hardening (OWASP Top 10, Rate Limiting, Audit Logs) & Automated Tests.
+- [ ] Production Deployment on Vercel + Monitoring.

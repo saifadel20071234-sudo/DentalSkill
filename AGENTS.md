@@ -16,10 +16,18 @@
   - *Database:* PostgreSQL (Cloud-hosted with connection pooling, e.g., Neon).
 - *Rule:* Do not install packages or scaffold code until Phase 1 (Specs) and Phase 2 (Architecture) are approved.
 
-## 3. UI/UX & Brand Identity
-- **Visual DNA:** Clean Porcelain/White (`#F4F7FA`), Deep Navy (`#0B2545`), Medical Blue/Cyan (`#0284C7` / `#0EA5E9`), and Dark Slate (`#0A192F`) for device/inspector views.
-- **Typography:** `Dubai` (or `Cairo` / `IBM Plex Sans Arabic`) for Arabic + clean sans-serif for English labels.
-- **RTL & Accessibility:** Use CSS Logical Properties (`margin-inline-start`, `padding-inline-end`) for seamless Arabic RTL + English support. Design **Mobile-First** (`375px+`) and cover all 4 UI states: Data, Loading (Skeleton), Empty, and Error.
+## 3. UI/UX & Brand Identity (Locked — Navy & Light Sky + Slim Icon Rail)
+- **Theme:** `12. Navy & Light Sky (#0B2545 + #38BDF8)` + Dark Navy-Slate (`#0A192F`) for `/device` 4-screen hardware simulator.
+- **Color Tokens:**
+  - Background: `#EEF6FC` (Soft Sky Porcelain) | Card: `#FFFFFF` | Border: `#BAE6FD`
+  - Rail / Authority Navy: `#0B2545` | Primary Action (Sky Blue): `#0EA5E9` | Accent (Light Sky): `#38BDF8`
+  - Soft Chip: `#E0F2FE` (Text `#0369A1`)
+  - Device Screen: `#0A192F` / `#07111F` | Device Glow Cyan: `#22D3EE`
+  - Success: `#059669` | Warning: `#D97706` | Error: `#DC2626`
+  - Radius: `8px` (`rounded-lg`)
+- **Layout:** `02. Slim Icon Rail` — 64px `#0B2545` slim vertical icon rail (desktop) + mobile bottom/drawer nav + minimal top bar (`Demo Role Switcher`, `AR / EN` toggle) + wide modular workspace.
+- **Typography:** `Dubai` (Arabic RTL primary with English medical terms) + `Inter` (English mode / labels), `tabular-nums` for all scores & GPA.
+- **RTL & Accessibility:** Use CSS Logical Properties (`ms-`, `me-`, `ps-`, `pe-`) for seamless `AR` (RTL) ↔ `EN` (LTR) switching. Design **Mobile-First** (`375px+`) and cover all 4 UI states: Data, Loading (Skeleton), Empty, and Error.
 
 ## 4. Strict Engineering & Security Boundaries
 1. **Zero Hardcoded Secrets:** Never write API keys, tokens, passwords, or DB URLs in source files. Use `.env` (gitignored) and environment variables.
@@ -28,3 +36,4 @@
 4. **Scope & Design Integrity:** Never alter the approved header, navigation, or design tokens without explicit user permission.
 5. **Verification Before Commit:** Run tests, type-checking, and linting before every commit/push.
 6. **Git Discipline:** Never run `git push`, `merge`, `rebase`, or destructive DB commands without explicit user approval.
+7. **Always Ask on Taste & Multi-Option Choices:** Whenever a decision involves multiple valid options or personal taste (layout, visual style, component variants, UX flows), always present the choices and ask the user before implementing.
