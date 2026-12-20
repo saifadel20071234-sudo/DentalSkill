@@ -3,6 +3,7 @@
 import React from "react";
 import { BookOpenCheck, Clock, History, ScanLine } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 import { ATTEMPT_HISTORY, DEMO_STUDENT } from "@/data/mockData";
 
@@ -12,6 +13,7 @@ export default function PerformanceHistoryPage() {
 
   return (
     <AppShell>
+      <StepGuard allowedRoles={["student"]} requireStep="examDone">
       <div className="max-w-4xl mx-auto space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -67,6 +69,7 @@ export default function PerformanceHistoryPage() {
           })}
         </div>
       </div>
+      </StepGuard>
     </AppShell>
   );
 }

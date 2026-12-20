@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { AlertTriangle, BookOpenCheck, CheckCircle2, XCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 import { WRONG_ANSWERS } from "@/data/mockData";
 
@@ -13,6 +14,7 @@ export default function WrongAnswersPage() {
 
   return (
     <AppShell>
+      <StepGuard allowedRoles={["student"]} requireStep="examDone">
       <div className="max-w-4xl mx-auto space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -70,6 +72,7 @@ export default function WrongAnswersPage() {
           ))}
         </div>
       </div>
+      </StepGuard>
     </AppShell>
   );
 }

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { CheckCircle2, Lock, PlayCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 import { DEMO_STUDENT, STAGES } from "@/data/mockData";
 
@@ -13,6 +14,7 @@ export default function StagesPage() {
 
   return (
     <AppShell>
+      <StepGuard allowedRoles={["student"]} requireStep="examDone">
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -105,6 +107,7 @@ export default function StagesPage() {
           })}
         </div>
       </div>
+      </StepGuard>
     </AppShell>
   );
 }

@@ -4,10 +4,11 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Clock, RotateCcw, Save, XCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 
 export default function McqExamPage() {
-  const { locale, questions, setLastExamScore } = useApp();
+  const { locale, questions, completeExam } = useApp();
   const isAr = locale === "ar";
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -37,7 +38,7 @@ export default function McqExamPage() {
       if (answers[q.id] === q.correctIndex) correct += 1;
     });
     const pct = Math.round((correct / questions.length) * 100);
-    setLastExamScore(pct);
+    completeExam(pct);
     setSubmitted(true);
   };
 
@@ -56,6 +57,7 @@ export default function McqExamPage() {
 
   return (
     <AppShell>
+      <StepGuard allowedRoles={["student"]}>
       <div className="max-w-4xl mx-auto space-y-4">
         {/* Top Exam Status Bar */}
         <div className="bg-white border border-[#BAE6FD] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
@@ -112,8 +114,8 @@ export default function McqExamPage() {
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{isAr ? "إعادة المحاولة" : "Retake Quiz"}</span>
                 </button>
-                <Link href="/student" className="px-4 py-2 rounded-lg border border-[#BAE6FD] bg-white text-[#0B2545] text-xs font-bold">
-                  {isAr ? "العودة للوحة الطالب" : "Back to Dashboard"}
+                <Link href="/student" className="px-5 py-2.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-extrabold">
+                  {isAr ? "المتابعة إلى لوحة الطالب (الخطوة 3) ←" : "Continue to Student Dashboard (Step 3) →"}
                 </Link>
               </div>
             </div>
@@ -241,6 +243,7 @@ export default function McqExamPage() {
           </div>
         )}
       </div>
+      </StepGuard>
     </AppShell>
   );
 }

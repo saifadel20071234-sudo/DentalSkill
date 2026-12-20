@@ -18,18 +18,18 @@
 
 ## Phase 2 & 3: Architecture & Design System (Done)
 - [x] Define **Design Tokens** (`12. Navy & Light Sky + 02. Slim Icon Rail` locked in `AGENTS.md`).
-- [ ] Define **Next.js App Router Structure** (`src/app`, `src/components`, `src/data/mockData.ts`, `src/context/LocaleContext.tsx`, `src/context/RoleContext.tsx`).
-- [ ] Design **Shared App Shell** (Responsive Header with `AR/EN` toggle + `Demo Role Switcher` + Sidebar/Mobile Bottom Nav).
+- [x] Define **Next.js App Router Structure** (`src/app`, `src/components`, `src/data/mockData.ts`, `src/context/AppContext.tsx`).
+- [x] Design **Shared App Shell** (Responsive Header with `AR/EN` toggle + Role-Based Logout + Slim Icon Rail + Student 5-Step Progress Bar).
 
 ## Phase 4 (V1 — Complete Frontend): Incremental Implementation (Done)
-- [x] **Slice 1 — Foundation, Tokens & AppShell:** Next.js + Tailwind setup, i18n dictionary (`AR` + `EN`), `AppShell` (`02. Slim Icon Rail`, `Demo Role Switcher`, `AR/EN` toggle), and `12. Navy & Light Sky` tokens.
-- [x] **Slice 2 — Landing Page & Auth (`/`, `/login`):** Project Landing Page + University ID / Card Login screen.
-- [x] **Slice 3 — Student Portal (`/student/*`):** Dashboard (`2.5` rate, GPA), Stages (`1→2→3`), Profile & QR Link, Wrong Answers, and Performance History.
-- [x] **Slice 4 — Interactive MCQ Engine (`/student/exam`):** Timed quiz, auto-save indicator, and instant feedback with explanations.
-- [x] **Slice 5 — Practical Device Simulator (`/device`):** Dark navy-slate `#0A192F` 4-screen hardware simulator (`Login` → `Training` → `Error Alert` → `92% Result`).
+- [x] **Slice 1 — Foundation, Tokens & AppShell:** Next.js + Tailwind setup, i18n dictionary (`AR` + `EN`), `AppShell` (`02. Slim Icon Rail`, `AR/EN` toggle, Logout, 5-step student progress bar), and `12. Navy & Light Sky` tokens.
+- [x] **Slice 2 — Role-Based Login (`/`, `/login`):** Unified login selecting **Student (`طالب`)**, **Doctor (`دكتور`)**, or **Admin (`أدمن`)** with `StepGuard` route enforcement.
+- [x] **Slice 3 — Student Portal (`/student/*`):** Dashboard (`2.5` rate, GPA), Stages (`1→2→3`), Profile & QR Link, Wrong Answers, Performance History, and **Final Result (`/student/result`)**.
+- [x] **Slice 4 — Interactive MCQ Engine (`/student/exam`):** Timed quiz, auto-save indicator, instant feedback with explanations, and strict unlock of Step 3 (`/student`).
+- [x] **Slice 5 — Practical Device Simulator (`/device`):** Dark navy-slate `#0A192F` 4-screen hardware simulator (`Login` → `Training` → `Error Alert` → `92% Result`), unlocking Step 5 (`/student/result`).
 - [x] **Slice 6 — Doctor Portal (`/doctor/*`):** Student eligibility table, AI Carving Inspector (`Approve` / `Request Re-eval` / `Doctor Note`), and Question Bank management.
 - [x] **Slice 7 — Admin Portal (`/admin/*`):** Exam Control (`Open/Close/Archive/+1 Attempt`) & live Audit Logs viewer.
-- [x] **Slice 8 — Verification:** `tsc --noEmit` & `next build` passed with 0 errors across all 14 routes.
+- [x] **Slice 8 — Verification:** `tsc --noEmit` & `next build` passed with 0 errors across all 15 routes (`17/17` static pages).
 
 ---
 

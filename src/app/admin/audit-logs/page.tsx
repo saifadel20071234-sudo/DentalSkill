@@ -3,6 +3,7 @@
 import React from "react";
 import { ClipboardList } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 
 export default function AuditLogsPage() {
@@ -11,6 +12,7 @@ export default function AuditLogsPage() {
 
   return (
     <AppShell>
+      <StepGuard allowedRoles={["admin"]}>
       <div className="space-y-4">
         <div>
           <h1 className="text-xl font-extrabold text-[#0B2545] flex items-center gap-2">
@@ -53,6 +55,7 @@ export default function AuditLogsPage() {
           </table>
         </div>
       </div>
+      </StepGuard>
     </AppShell>
   );
 }

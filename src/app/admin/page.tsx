@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ClipboardList, Lock, Play, PlusCircle, ShieldCheck, Square } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 
 export default function AdminDashboardPage() {
@@ -12,6 +13,7 @@ export default function AdminDashboardPage() {
 
   return (
     <AppShell>
+      <StepGuard allowedRoles={["admin"]}>
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -107,6 +109,7 @@ export default function AdminDashboardPage() {
           })}
         </div>
       </div>
+      </StepGuard>
     </AppShell>
   );
 }

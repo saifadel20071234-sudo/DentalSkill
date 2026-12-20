@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { BookOpenCheck, CheckCircle2, MessageSquare, RotateCcw, Stethoscope } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 
 export default function DoctorDashboardPage() {
@@ -18,6 +19,7 @@ export default function DoctorDashboardPage() {
 
   return (
     <AppShell>
+      <StepGuard allowedRoles={["doctor", "admin"]}>
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -199,6 +201,7 @@ export default function DoctorDashboardPage() {
           )}
         </div>
       </div>
+      </StepGuard>
     </AppShell>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { BookOpenCheck, Plus } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 import { McqQuestion } from "@/data/mockData";
 
@@ -36,6 +37,7 @@ export default function QuestionBankPage() {
 
   return (
     <AppShell>
+      <StepGuard allowedRoles={["doctor", "admin"]}>
       <div className="max-w-5xl mx-auto space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -122,6 +124,7 @@ export default function QuestionBankPage() {
           ))}
         </div>
       </div>
+      </StepGuard>
     </AppShell>
   );
 }

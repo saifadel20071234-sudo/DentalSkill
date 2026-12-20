@@ -4,13 +4,19 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, CreditCard, ScanLine, ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 import { DEMO_STUDENT } from "@/data/mockData";
 
 export default function DeviceSimulatorPage() {
-  const { locale } = useApp();
+  const { locale, completeDevice, authRole } = useApp();
   const isAr = locale === "ar";
   const [screen, setScreen] = useState<1 | 2 | 3 | 4>(2);
+
+  const goToResult = () => {
+    completeDevice(92);
+    setScreen(4);
+  };
 
   const tabs: { id: 1 | 2 | 3 | 4; label: string }[] = [
     { id: 1, label: isAr ? "1. تسجيل الدخول" : "1. Login" },
@@ -21,6 +27,7 @@ export default function DeviceSimulatorPage() {
 
   return (
     <AppShell>
+      <StepGuard allowedRoles={["student", "doctor", "admin"]} requireStep="studentVisited">
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -64,7 +71,7 @@ export default function DeviceSimulatorPage() {
                 <button
                   key={tb.id}
                   type="button"
-                  onClick={() => setScreen(tb.id)}
+                  onClick={() => (tb.id === 4 ? goToResult() : setScreen(tb.id))}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                     screen === tb.id
                       ? "bg-[#22D3EE] text-[#07111F]"
@@ -170,7 +177,7 @@ export default function DeviceSimulatorPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setScreen(4)}
+                    onClick={goToResult}
                     className="px-4 py-2 rounded-lg bg-[#22D3EE] text-[#07111F] text-xs font-extrabold cursor-pointer"
                   >
                     {isAr ? "إنهاء وعرض النتيجة" : "Finish & View Result"}
@@ -249,11 +256,22 @@ export default function DeviceSimulatorPage() {
                     </span>
                   </div>
                 ))}
+                {authRole === "student" && (
+                  <div className="pt-3 flex justify-end">
+                    <Link
+                      href="/student/result"
+                      className="px-5 py-2.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-extrabold transition"
+                    >
+                      {isAr ? "عرض النتيجة النهائية للطالب (الخطوة 5) ←" : "View Final Student Result (Step 5) →"}
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           )}
         </div>
       </div>
+      </StepGuard>
     </AppShell>
   );
 }

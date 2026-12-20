@@ -3,6 +3,7 @@
 import React from "react";
 import { CreditCard, Mail, QrCode, ShieldCheck, User } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 import { DEMO_STUDENT } from "@/data/mockData";
 
@@ -12,6 +13,7 @@ export default function StudentProfilePage() {
 
   return (
     <AppShell>
+      <StepGuard allowedRoles={["student"]} requireStep="examDone">
       <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-5">
         {/* Profile Card */}
         <div className="md:col-span-7 bg-white border border-[#BAE6FD] rounded-lg p-6 space-y-5">
@@ -83,6 +85,7 @@ export default function StudentProfilePage() {
           </div>
         </div>
       </div>
+      </StepGuard>
     </AppShell>
   );
 }

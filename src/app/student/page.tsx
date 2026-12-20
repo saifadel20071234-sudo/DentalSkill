@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -15,17 +15,23 @@ import {
   ScanLine,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { StepGuard } from "@/components/StepGuard";
 import { useApp } from "@/context/AppContext";
 import { ATTEMPT_HISTORY, DEMO_STUDENT, STAGES, WRONG_ANSWERS } from "@/data/mockData";
 
 export default function StudentDashboardPage() {
-  const { locale, t, lastExamScore } = useApp();
+  const { locale, t, lastExamScore, markStudentVisited } = useApp();
   const isAr = locale === "ar";
   const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
   const isEligible = DEMO_STUDENT.cumulativeRate >= 2.5;
 
+  useEffect(() => {
+    markStudentVisited();
+  }, [markStudentVisited]);
+
   return (
     <AppShell>
+      <StepGuard allowedRoles={["student"]} requireStep="examDone">
       <div className="space-y-5">
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -212,6 +218,7 @@ export default function StudentDashboardPage() {
           </div>
         </div>
       </div>
+      </StepGuard>
     </AppShell>
   );
 }
