@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  CalendarDays,
   CheckCircle2,
   CreditCard,
   Lock,
@@ -17,56 +18,87 @@ import { StepGuard } from "@/components/StepGuard";
 import { DeviceAttemptRecord, useApp } from "@/context/AppContext";
 import { DEMO_STUDENT } from "@/data/mockData";
 
-const ATTEMPT_THRESHOLDS: { attempt: 1 | 2 | 3; threshold: number }[] = [
-  { attempt: 1, threshold: 80 },
-  { attempt: 2, threshold: 75 },
-  { attempt: 3, threshold: 70 },
+const PASS_THRESHOLD = 75;
+
+const PRACTICAL_EXAMS: {
+  attempt: 1 | 2 | 3;
+  dayLabelAr: string;
+  dayLabelEn: string;
+  toothName: string;
+  toothAr: string;
+}[] = [
+  {
+    attempt: 1,
+    dayLabelAr: "اليوم 1 — الامتحان 1",
+    dayLabelEn: "Day 1 — Exam 1",
+    toothName: "Maxillary Central Incisor",
+    toothAr: "القاطع العلوي الأوسط",
+  },
+  {
+    attempt: 2,
+    dayLabelAr: "اليوم 2 — الامتحان 2",
+    dayLabelEn: "Day 2 — Exam 2",
+    toothName: "Maxillary First Premolar",
+    toothAr: "الضاحك العلوي الأول",
+  },
+  {
+    attempt: 3,
+    dayLabelAr: "اليوم 3 — الامتحان 3",
+    dayLabelEn: "Day 3 — Exam 3",
+    toothName: "Maxillary First Molar",
+    toothAr: "الضرس العلوي الأول",
+  },
 ];
 
-function buildSimulatedAttempt(
-  attempt: 1 | 2 | 3,
-  threshold: number,
+function buildSimulatedExam(
+  examMeta: (typeof PRACTICAL_EXAMS)[number],
   outcome: "pass" | "fail"
 ): DeviceAttemptRecord {
   if (outcome === "pass") {
-    const score = attempt === 1 ? 88 : attempt === 2 ? 82 : 76;
+    const score = examMeta.attempt === 1 ? 82 : examMeta.attempt === 2 ? 78 : 85;
     return {
-      attempt,
-      threshold,
+      attempt: examMeta.attempt,
+      dayLabelAr: examMeta.dayLabelAr,
+      dayLabelEn: examMeta.dayLabelEn,
+      toothName: examMeta.toothName,
+      threshold: PASS_THRESHOLD,
       score,
       passed: true,
       shape: Math.min(96, score + 4),
       cusp: Math.max(70, score - 2),
       surface: Math.min(95, score + 3),
       occlusion: score,
-      tipAr: `اجتزت المطلوب (${threshold}%) بتقييم ${score}%. سيتم إرسال النتيجة لاعتماد الدكتور.`,
-      tipEn: `You passed the required ${threshold}% threshold with ${score}%. Sent for doctor sign-off.`,
+      tipAr: `تم تسجيل نتيجة ${examMeta.dayLabelAr} (${score}%) بنجاح فوق حد النجاح (${PASS_THRESHOLD}%).`,
+      tipEn: `Recorded ${examMeta.dayLabelEn} (${score}%) above the ${PASS_THRESHOLD}% target.`,
     };
   }
 
-  const score = attempt === 1 ? 68 : attempt === 2 ? 66 : 61;
+  const score = examMeta.attempt === 1 ? 66 : examMeta.attempt === 2 ? 64 : 62;
   const tips = {
     1: {
-      ar: "الحدبة الـ Mesiolingual غير محددة بوضوح وعمق الأخدود المركزي أقل من النموذج المرجعي.",
-      en: "Mesiolingual cusp lacks clear definition and the Central Groove is shallower than reference.",
+      ar: "حافة القاطع (Incisal Edge) تحتاج توازناً أدق مقارنة بالنموذج المرجعي.",
+      en: "Incisal edge alignment needs finer symmetry against the 3D reference.",
     },
     2: {
-      ar: "تحسن الشكل العام لكن انحناء السطح الإطباقي (Occlusion) ما زال يحتاج تعديل بسيط قبل المحاولة الأخيرة.",
-      en: "Overall shape improved, but occlusal alignment still needs fine adjustment before your final attempt.",
+      ar: "الفارق بين الحدبة الشدقية واللسانية أقل من المطلوب في الضاحك الأول.",
+      en: "Height difference between buccal and lingual cusps is below reference.",
     },
     3: {
-      ar: "استُنفدت جميع المحاولات الثلاث دون بلوغ النسبة المطلوبة — تم إغلاق التقييم العملي مؤقتاً.",
-      en: "All 3 attempts were used without reaching the passing score — practical evaluation is now locked.",
+      ar: "الحدبة الـ Mesiolingual وعمق الأخدود المركزي يحتاجان دقة أعلى في الضرس الأول.",
+      en: "Mesiolingual cusp and Central Groove depth require sharper definition.",
     },
-  }[attempt];
+  }[examMeta.attempt];
 
   return {
-    attempt,
-    threshold,
+    attempt: examMeta.attempt,
+    dayLabelAr: examMeta.dayLabelAr,
+    dayLabelEn: examMeta.dayLabelEn,
+    toothName: examMeta.toothName,
+    threshold: PASS_THRESHOLD,
     score,
     passed: false,
     shape: score + 5,
-    cusp: score - 6,
+    cusp: score - 5,
     surface: score + 3,
     occlusion: score - 2,
     tipAr: tips.ar,
@@ -86,7 +118,7 @@ export default function DeviceSimulatorPage() {
   const isAr = locale === "ar";
 
   const [scanning, setScanning] = useState(false);
-  const [simOutcome, setSimOutcome] = useState<"pass" | "fail">("fail");
+  const [simOutcome, setSimOutcome] = useState<"pass" | "fail">("pass");
   const [lastShown, setLastShown] = useState<DeviceAttemptRecord | null>(null);
   const [showCardModal, setShowCardModal] = useState(false);
 
@@ -96,26 +128,31 @@ export default function DeviceSimulatorPage() {
     }
   }, [deviceAttempts, lastShown]);
 
-  const currentAttemptNum = Math.min(3, deviceAttempts.length + 1) as 1 | 2 | 3;
-  const currentRule = ATTEMPT_THRESHOLDS[currentAttemptNum - 1];
-  const isFinished = deviceStatus === "passed" || deviceStatus === "locked";
+  const currentExamNum = Math.min(3, deviceAttempts.length + 1) as 1 | 2 | 3;
+  const currentExam = PRACTICAL_EXAMS[currentExamNum - 1];
+  const isFinished = deviceAttempts.length >= 3 && (deviceStatus === "passed" || deviceStatus === "locked");
   const activeResult = lastShown ?? deviceAttempts[deviceAttempts.length - 1] ?? null;
+
+  const avgScore =
+    deviceAttempts.length > 0
+      ? Math.round(deviceAttempts.reduce((sum, a) => sum + a.score, 0) / deviceAttempts.length)
+      : null;
 
   const handleScanTooth = () => {
     if (scanning || isFinished) return;
     setScanning(true);
     window.setTimeout(() => {
-      const record = buildSimulatedAttempt(currentAttemptNum, currentRule.threshold, simOutcome);
+      const record = buildSimulatedExam(currentExam, simOutcome);
       recordDeviceAttempt(record);
       setLastShown(record);
       setScanning(false);
-    }, 1350);
+    }, 1250);
   };
 
   const handleReset = () => {
     resetDeviceAttempts();
     setLastShown(null);
-    setSimOutcome("fail");
+    setSimOutcome("pass");
   };
 
   const kpiCards = {
@@ -140,19 +177,33 @@ export default function DeviceSimulatorPage() {
             <div className="space-y-1">
               <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-wide text-[#38BDF8]" dir="ltr">
                 <span className="w-2 h-2 rounded-full bg-[#22D3EE] shadow-[0_0_10px_#22D3EE]" />
-                <span>DENTALSKILL AI • HOLOGRAPHIC SCAN STUDIO</span>
+                <span>DENTALSKILL AI • 3-DAY PRACTICAL EXAMS STUDIO</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-                {isAr ? "مسرح التقييم الهولوجرافي للسن" : "Holographic Tooth Evaluation Studio"}
+                {isAr ? "تقييم الـ 3 امتحانات العملية (على 3 أيام)" : "3 Practical Exams Studio (Across 3 Days)"}
               </h1>
               <p className="text-xs text-[#94A3B8]">
                 {isAr
-                  ? "ضع السن المنحوت داخل الحلقة لإجراء الفحص بعد النحت — 3 محاولات بنسب متدرجة (80% ← 75% ← 70%)."
-                  : "Place your carved tooth inside the ring for post-carving scanning — 3 graded attempts (80% → 75% → 70%)."}
+                  ? `كل يوم امتحان مختلف بعد النحت — يُتخذ قرار النجاح أو الإغلاق بعد إتمام الـ 3 امتحانات بناءً على المتوسط العام (الحد الأدنى ${PASS_THRESHOLD}%).`
+                  : `Each day evaluates a different carved tooth — final pass/lock decision is based on the 3-exam average (min ${PASS_THRESHOLD}%).`}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <div className="px-3.5 py-2 rounded-xl bg-[#0B192E]/85 border border-[#22D3EE]/35 text-xs font-extrabold tabular-nums">
+                <span className="text-[#94A3B8]">{isAr ? "المتوسط: " : "Avg: "}</span>
+                <span
+                  className={
+                    avgScore === null
+                      ? "text-[#BAE6FD]"
+                      : avgScore >= PASS_THRESHOLD
+                        ? "text-[#34D399]"
+                        : "text-[#F87171]"
+                  }
+                >
+                  {avgScore !== null ? `${avgScore}%` : "—"} / {PASS_THRESHOLD}%
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowCardModal((v) => !v)}
@@ -192,45 +243,45 @@ export default function DeviceSimulatorPage() {
                 <div className="font-mono font-bold text-[#22D3EE] mt-0.5">{DEMO_STUDENT.id}</div>
               </div>
               <div>
-                <div className="text-[#94A3B8]">{isAr ? "المحاولات المتبقية" : "Remaining Attempts"}</div>
+                <div className="text-[#94A3B8]">{isAr ? "الامتحانات المكتملة" : "Completed Exams"}</div>
                 <div className="font-extrabold text-[#34D399] tabular-nums mt-0.5">
-                  {deviceStatus === "passed" ? 0 : 3 - deviceAttempts.length} / 3
+                  {deviceAttempts.length} / 3
                 </div>
               </div>
             </div>
           )}
 
-          {/* Status Banner (Pass / Fail / Lockout) */}
+          {/* Status Banner */}
           {activeResult && (
             <div
               className={`relative z-10 mt-5 px-4 py-3 rounded-xl border backdrop-blur flex flex-wrap items-center justify-between gap-3 ${
-                deviceStatus === "passed"
+                isFinished && deviceStatus === "passed"
                   ? "bg-[#064E3B]/75 border-[#10B981] text-[#D1FAE5]"
-                  : deviceStatus === "locked"
+                  : isFinished && deviceStatus === "locked"
                     ? "bg-[#450A0A]/85 border-[#EF4444] text-[#FECACA]"
-                    : "bg-[#451A03]/80 border-[#F59E0B] text-[#FEF3C7]"
+                    : "bg-[#112240]/85 border-[#38BDF8]/50 text-[#E0F2FE]"
               }`}
             >
               <div className="flex items-center gap-2.5 text-xs sm:text-sm font-extrabold">
-                {deviceStatus === "passed" ? (
+                {isFinished && deviceStatus === "passed" ? (
                   <CheckCircle2 className="w-5 h-5 text-[#34D399] shrink-0" />
-                ) : deviceStatus === "locked" ? (
+                ) : isFinished && deviceStatus === "locked" ? (
                   <Lock className="w-5 h-5 text-[#F87171] shrink-0" />
                 ) : (
-                  <AlertTriangle className="w-5 h-5 text-[#FBBF24] shrink-0" />
+                  <CalendarDays className="w-5 h-5 text-[#38BDF8] shrink-0" />
                 )}
                 <span>
-                  {deviceStatus === "passed"
+                  {isFinished && deviceStatus === "passed"
                     ? isAr
-                      ? `مبروك! اجتزت العملي من المحاولة ${activeResult.attempt} بنسبة ${activeResult.score}% (الهدف ${activeResult.threshold}%)`
-                      : `Passed practical on Attempt ${activeResult.attempt} with ${activeResult.score}% (Target ${activeResult.threshold}%)`
-                    : deviceStatus === "locked"
+                      ? `القرار النهائي: ناجح عملي! المتوسط العام للـ 3 امتحانات ${avgScore}% (الحد الأدنى ${PASS_THRESHOLD}%)`
+                      : `Final Decision: Passed Practical! 3-Exam Average is ${avgScore}% (Min ${PASS_THRESHOLD}%)`
+                    : isFinished && deviceStatus === "locked"
                       ? isAr
-                        ? "تم إغلاق العملي — استُنفدت المحاولات الثلاث (3 / 3). تواصل مع الدكتور أو الأدمن لمحاولة استثنائية."
-                        : "Practical Locked — All 3 attempts exhausted (3 / 3). Request an exceptional attempt from Doctor/Admin."
+                        ? `القرار النهائي: تم إغلاق العملي — المتوسط العام ${avgScore}% أقل من ${PASS_THRESHOLD}%. تواصل مع الدكتور أو الأدمن.`
+                        : `Final Decision: Practical Locked — 3-Exam Average is ${avgScore}% (below ${PASS_THRESHOLD}%). Contact Doctor/Admin.`
                       : isAr
-                        ? `المحاولة ${activeResult.attempt}: حققت ${activeResult.score}% (المطلوب ${activeResult.threshold}%) — عدّل السن وأعد الفحص`
-                        : `Attempt ${activeResult.attempt}: scored ${activeResult.score}% (target ${activeResult.threshold}%) — refine and re-scan`}
+                        ? `تم حفظ نتيجة ${activeResult.dayLabelAr}: ${activeResult.score}% — أكمل باقي الامتحانات لإصدار القرار النهائي`
+                        : `Saved ${activeResult.dayLabelEn}: ${activeResult.score}% — Complete remaining exams for final decision`}
                 </span>
               </div>
               <span className="text-[11px] font-bold opacity-90">
@@ -276,14 +327,13 @@ export default function DeviceSimulatorPage() {
             <div className="lg:col-span-6 flex flex-col items-center justify-center order-1 lg:order-2 space-y-4">
               <div
                 className={`relative w-72 h-72 sm:w-80 sm:h-80 rounded-full flex items-center justify-center overflow-hidden transition-all duration-500 ${
-                  deviceStatus === "passed"
+                  isFinished && deviceStatus === "passed"
                     ? "border-2 border-dashed border-[#10B981]/70 shadow-[0_0_80px_rgba(16,185,129,0.28),inset_0_0_50px_rgba(16,185,129,0.16)]"
-                    : deviceStatus === "locked"
+                    : isFinished && deviceStatus === "locked"
                       ? "border-2 border-dashed border-[#EF4444]/70 shadow-[0_0_80px_rgba(239,68,68,0.25),inset_0_0_50px_rgba(239,68,68,0.14)]"
                       : "border-2 border-dashed border-[#22D3EE]/60 shadow-[0_0_80px_rgba(14,165,233,0.28),inset_0_0_55px_rgba(34,211,238,0.16)]"
                 }`}
               >
-                {/* Inner subtle grid circle */}
                 <div
                   className="absolute inset-4 rounded-full opacity-25 pointer-events-none"
                   style={{
@@ -293,26 +343,25 @@ export default function DeviceSimulatorPage() {
                   }}
                 />
 
-                {/* Sweeping Laser Scan Beam (from Concept #1) */}
-                {deviceStatus !== "locked" && (
+                {/* Sweeping Laser Scan Beam */}
+                {!(isFinished && deviceStatus === "locked") && (
                   <div
                     className={`absolute left-0 right-0 h-[3px] pointer-events-none z-20 ${
                       scanning ? "scan-beam-fast" : "scan-beam"
                     }`}
                     style={{
                       background:
-                        deviceStatus === "passed"
+                        isFinished && deviceStatus === "passed"
                           ? "linear-gradient(90deg, transparent, #34D399, transparent)"
                           : "linear-gradient(90deg, transparent, #22D3EE, transparent)",
                       boxShadow:
-                        deviceStatus === "passed"
+                        isFinished && deviceStatus === "passed"
                           ? "0 0 18px #34D399, 0 0 36px rgba(52,211,153,0.6)"
                           : "0 0 18px #22D3EE, 0 0 36px rgba(34,211,238,0.65)",
                     }}
                   />
                 )}
 
-                {/* Faint scan glow behind beam */}
                 <div
                   className="absolute inset-0 rounded-full pointer-events-none"
                   style={{
@@ -321,15 +370,14 @@ export default function DeviceSimulatorPage() {
                   }}
                 />
 
-                {/* 3D Tooth Wireframe SVG */}
                 <svg
                   viewBox="0 0 80 80"
                   className={`relative z-10 w-44 h-44 sm:w-52 sm:h-52 fill-none transition-transform duration-500 ${
                     scanning
                       ? "stroke-[#22D3EE] scale-105 drop-shadow-[0_0_26px_rgba(34,211,238,0.75)]"
-                      : deviceStatus === "passed"
+                      : isFinished && deviceStatus === "passed"
                         ? "stroke-[#34D399] drop-shadow-[0_0_22px_rgba(52,211,153,0.55)]"
-                        : deviceStatus === "locked"
+                        : isFinished && deviceStatus === "locked"
                           ? "stroke-[#F87171] opacity-80"
                           : "stroke-[#38BDF8] drop-shadow-[0_0_22px_rgba(56,189,248,0.5)]"
                   }`}
@@ -340,27 +388,32 @@ export default function DeviceSimulatorPage() {
                   <path d="M32 36 Q40 41 48 36" strokeOpacity="0.45" />
                 </svg>
 
-                {/* Floating live status badge at bottom of ring */}
                 <div className="absolute bottom-5 z-20 px-3.5 py-1 rounded-full bg-[#06101E]/85 border border-[#22D3EE]/40 text-[11px] font-extrabold text-[#BAE6FD] backdrop-blur">
                   {scanning
-                    ? isAr ? "جاري المسح ثلاثي الأبعاد..." : "3D Scanning..."
-                    : activeResult
+                    ? isAr ? `جاري فحص ${currentExam.dayLabelAr}...` : `Scanning ${currentExam.dayLabelEn}...`
+                    : isFinished
                       ? isAr
-                        ? `النتيجة: ${activeResult.score}% / الهدف ${activeResult.threshold}%`
-                        : `Score: ${activeResult.score}% / Target ${activeResult.threshold}%`
+                        ? `المتوسط النهائي: ${avgScore}% / ${PASS_THRESHOLD}%`
+                        : `Final Average: ${avgScore}% / ${PASS_THRESHOLD}%`
                       : isAr
-                        ? `جاهز لفحص المحاولة ${currentAttemptNum} (${currentRule.threshold}%)`
-                        : `Ready — Attempt ${currentAttemptNum} (${currentRule.threshold}%)`}
+                        ? `جاهز: ${currentExam.dayLabelAr}`
+                        : `Ready: ${currentExam.dayLabelEn}`}
                 </div>
               </div>
 
               <div className="text-center space-y-1">
                 <div className="text-xs font-extrabold text-[#38BDF8]" dir="ltr">
-                  Maxillary First Molar — Post-Carving 3D Scan
+                  {isFinished
+                    ? "All 3 Practical Exams Evaluated"
+                    : `${currentExam.toothName} — Post-Carving Scan`}
                 </div>
                 <div className="text-[11px] text-[#94A3B8] inline-flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#22D3EE]" />
-                  <span>{isAr ? "تقييم AI استرشادي — يخضع لاعتماد الدكتور" : "Advisory AI Score — Doctor Oversight"}</span>
+                  <span>
+                    {isFinished
+                      ? isAr ? "القرار النهائي بناءً على متوسط الـ 3 نتائج" : "Final decision based on 3-exam average"
+                      : isAr ? `${currentExam.toothAr} • تقييم AI استرشادي` : "Advisory AI Score — Doctor Oversight"}
+                  </span>
                 </div>
               </div>
             </div>
@@ -399,15 +452,15 @@ export default function DeviceSimulatorPage() {
 
           {/* Bottom Floating Docking Bar */}
           <div className="relative z-10 rounded-2xl bg-[#0B192E]/90 backdrop-blur-md border border-[#38BDF8]/35 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-            {/* 3 Attempt Pills */}
+            {/* 3 Exam Days Pills */}
             <div className="flex flex-wrap items-center gap-2">
-              {ATTEMPT_THRESHOLDS.map((rule) => {
-                const done = deviceAttempts.find((a) => a.attempt === rule.attempt);
-                const isCurrent = !isFinished && currentAttemptNum === rule.attempt;
+              {PRACTICAL_EXAMS.map((exam) => {
+                const done = deviceAttempts.find((a) => a.attempt === exam.attempt);
+                const isCurrent = !isFinished && currentExamNum === exam.attempt;
 
                 return (
                   <div
-                    key={rule.attempt}
+                    key={exam.attempt}
                     className={`px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 border tabular-nums ${
                       done?.passed
                         ? "bg-[#064E3B]/80 border-[#10B981] text-[#34D399]"
@@ -422,12 +475,12 @@ export default function DeviceSimulatorPage() {
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     ) : done && !done.passed ? (
                       <XCircle className="w-3.5 h-3.5" />
-                    ) : null}
+                    ) : (
+                      <CalendarDays className="w-3.5 h-3.5" />
+                    )}
                     <span>
-                      {isAr ? `م${rule.attempt}` : `A${rule.attempt}`}
-                      {done
-                        ? `: ${done.score}% / ${rule.threshold}%`
-                        : `: ${isAr ? "الهدف" : "Target"} ${rule.threshold}%`}
+                      {isAr ? `يوم ${exam.attempt}` : `Day ${exam.attempt}`}
+                      {done ? `: ${done.score}%` : `: ${isAr ? "قيد الانتظار" : "Pending"}`}
                     </span>
                   </div>
                 );
@@ -445,7 +498,7 @@ export default function DeviceSimulatorPage() {
                       simOutcome === "fail" ? "bg-[#7F1D1D] text-white" : "text-[#94A3B8] hover:text-white"
                     }`}
                   >
-                    {isAr ? "تجربة رسوب" : "Demo Fail"}
+                    {isAr ? "نتيجة أقل من 75%" : "Score < 75%"}
                   </button>
                   <button
                     type="button"
@@ -454,7 +507,7 @@ export default function DeviceSimulatorPage() {
                       simOutcome === "pass" ? "bg-[#065F46] text-white" : "text-[#94A3B8] hover:text-white"
                     }`}
                   >
-                    {isAr ? "تجربة نجاح" : "Demo Pass"}
+                    {isAr ? "نتيجة أعلى من 75%" : "Score ≥ 75%"}
                   </button>
                 </div>
               )}
@@ -471,8 +524,8 @@ export default function DeviceSimulatorPage() {
                     {scanning
                       ? isAr ? "جاري الفحص..." : "Scanning..."
                       : isAr
-                        ? `بدء الفحص الهولوجرافي — المحاولة ${currentAttemptNum}`
-                        : `Start Holographic Scan — Attempt ${currentAttemptNum}`}
+                        ? `فحص وتسجيل ${currentExam.dayLabelAr}`
+                        : `Scan & Record ${currentExam.dayLabelEn}`}
                   </span>
                 </button>
               ) : authRole === "student" ? (
@@ -486,7 +539,7 @@ export default function DeviceSimulatorPage() {
                 >
                   {deviceStatus === "passed"
                     ? isAr ? "عرض النتيجة النهائية (الخطوة 5) ←" : "View Final Result (Step 5) →"
-                    : isAr ? "عرض النتيجة النهائية — راسب عملي ←" : "View Final Result — Locked →"}
+                    : isAr ? "عرض النتيجة النهائية — العملي مغلق ←" : "View Final Result — Locked →"}
                 </Link>
               ) : (
                 <button

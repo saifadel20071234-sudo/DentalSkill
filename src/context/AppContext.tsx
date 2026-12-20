@@ -19,6 +19,9 @@ export type DeviceStatus = "idle" | "in_progress" | "passed" | "locked";
 
 export interface DeviceAttemptRecord {
   attempt: 1 | 2 | 3;
+  dayLabelAr: string;
+  dayLabelEn: string;
+  toothName: string;
   threshold: number;
   score: number;
   passed: boolean;
@@ -182,18 +185,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const next = [...prev.filter((a) => a.attempt !== entry.attempt), entry].sort(
         (a, b) => a.attempt - b.attempt
       );
-      const bestScore = Math.max(...next.map((a) => a.score));
-      if (entry.passed) {
-        setDeviceStatus("passed");
-        setDeviceScore(entry.score);
-        setProgress((p) => ({ ...p, deviceDone: true }));
-      } else if (next.length >= 3) {
-        setDeviceStatus("locked");
-        setDeviceScore(bestScore);
+      const avgScore = Math.round(next.reduce((sum, a) => sum + a.score, 0) / next.length);
+      setDeviceScore(avgScore);
+      if (next.length >= 3) {
+        if (avgScore >= 75) {
+          setDeviceStatus("passed");
+        } else {
+          setDeviceStatus("locked");
+        }
         setProgress((p) => ({ ...p, deviceDone: true }));
       } else {
         setDeviceStatus("in_progress");
-        setDeviceScore(bestScore);
       }
       return next;
     });

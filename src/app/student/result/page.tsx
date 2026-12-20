@@ -21,8 +21,8 @@ export default function StudentResultPage() {
   const isAr = locale === "ar";
 
   const mcq = lastExamScore ?? DEMO_STUDENT.mcqMastery;
-  const practical = deviceScore ?? 0;
-  const combined = Math.round(mcq * 0.4 + practical * 0.6);
+  const practicalAvg = deviceScore ?? 0;
+  const combined = Math.round(mcq * 0.4 + practicalAvg * 0.6);
   const myRecord = students.find((s) => s.id === DEMO_STUDENT.id);
   const isEligible = DEMO_STUDENT.cumulativeRate >= 2.5;
   const isLocked = deviceStatus === "locked";
@@ -47,8 +47,8 @@ export default function StudentResultPage() {
                 <span>
                   {isLocked
                     ? isAr
-                      ? "الخطوة 5 من 5 — راسب عملي (تم إغلاق العملي)"
-                      : "Step 5 of 5 — Failed Practical (Locked)"
+                      ? "الخطوة 5 من 5 — العملي مغلق (المتوسط أقل من 75%)"
+                      : "Step 5 of 5 — Practical Locked (Avg < 75%)"
                     : isAr
                       ? "الخطوة 5 من 5 — النتيجة النهائية للطالب"
                       : "Step 5 of 5 — Final Student Result"}
@@ -60,11 +60,11 @@ export default function StudentResultPage() {
               <p className="text-xs text-white/80">
                 {isLocked
                   ? isAr
-                    ? `الرقم الجامعي #${DEMO_STUDENT.id} • استُنفدت المحاولات الثلاث دون بلوغ النسبة المطلوبة — يمكنك طلب محاولة إضافية من الدكتور أو الأدمن.`
-                    : `Student ID #${DEMO_STUDENT.id} • All 3 attempts exhausted. Contact your Doctor or Admin for an exceptional attempt.`
+                    ? `الرقم الجامعي #${DEMO_STUDENT.id} • متوسط الـ 3 امتحانات العملية (${practicalAvg}%) أقل من الحد الأدنى المطلوب (75%) — تم إغلاق العملي.`
+                    : `Student ID #${DEMO_STUDENT.id} • Your 3-exam practical average (${practicalAvg}%) is below the 75% threshold — practical is locked.`
                   : isAr
-                    ? `الرقم الجامعي #${DEMO_STUDENT.id} • تم اجتياز الامتحان النظري والتقييم العملي بعد النحت بنجاح.`
-                    : `Student ID #${DEMO_STUDENT.id} • Passed theoretical exam and post-carving practical evaluation.`}
+                    ? `الرقم الجامعي #${DEMO_STUDENT.id} • تم إتمام الامتحان النظري والـ 3 امتحانات العملية بنجاح (متوسط ${practicalAvg}%).`
+                    : `Student ID #${DEMO_STUDENT.id} • Completed theoretical exam and all 3 practical exams (average ${practicalAvg}%).`}
               </p>
             </div>
             <div
@@ -87,16 +87,14 @@ export default function StudentResultPage() {
               <div className="text-[11px] font-semibold text-[#0EA5E9]">{isAr ? "الوزن التقديري: 40%" : "Estimated weight: 40%"}</div>
             </div>
             <div className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-1.5">
-              <div className="text-xs font-bold text-[#475569]">{isAr ? "أفضل محاولة بالجهاز العملي" : "Best Practical Attempt"}</div>
+              <div className="text-xs font-bold text-[#475569]">{isAr ? "متوسط الـ 3 امتحانات العملية" : "3-Exam Practical Average"}</div>
               <div className={`text-3xl font-extrabold tabular-nums ${isLocked ? "text-[#DC2626]" : "text-[#0EA5E9]"}`}>
-                {practical}%
+                {practicalAvg}%
               </div>
               <div className={`text-[11px] font-semibold ${isLocked ? "text-[#DC2626]" : "text-[#059669]"}`}>
                 {isLocked
-                  ? isAr ? "راسب — مغلق بعد 3 محاولات" : "Failed — Locked (3/3)"
-                  : isAr
-                    ? `ناجح (${deviceAttempts.length || 1} محاولة)`
-                    : `Passed (${deviceAttempts.length || 1} attempt)`}
+                  ? isAr ? "مغلق — أقل من 75%" : "Locked — Below 75%"
+                  : isAr ? "ناجح — أعلى من أو يساوي 75%" : "Passed — ≥ 75%"}
               </div>
             </div>
             <div className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-1.5">
@@ -110,11 +108,11 @@ export default function StudentResultPage() {
             </div>
           </div>
 
-          {/* Recorded Practical Attempts Summary */}
+          {/* 3-Day Practical Exams Summary */}
           {deviceAttempts.length > 0 && (
             <div className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-3">
               <div className="text-sm font-extrabold text-[#0B2545]">
-                {isAr ? "ملخص محاولات فحص السن بعد النحت" : "Post-Carving Device Attempts Summary"}
+                {isAr ? "ملخص نتائج الـ 3 امتحانات العملية (على 3 أيام)" : "Summary of the 3 Practical Exams (Across 3 Days)"}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {deviceAttempts.map((a) => (
@@ -128,13 +126,13 @@ export default function StudentResultPage() {
                   >
                     <div>
                       <div className="font-extrabold">
-                        {isAr ? `المحاولة ${a.attempt}` : `Attempt ${a.attempt}`}
+                        {isAr ? a.dayLabelAr : a.dayLabelEn}
                       </div>
-                      <div className="text-[11px] tabular-nums opacity-80">
-                        {isAr ? `المطلوب: ${a.threshold}%` : `Target: ${a.threshold}%`}
+                      <div className="text-[11px] opacity-80" dir="ltr">
+                        {a.toothName}
                       </div>
                     </div>
-                    <div className="font-extrabold tabular-nums inline-flex items-center gap-1">
+                    <div className="font-extrabold tabular-nums inline-flex items-center gap-1 shrink-0">
                       {a.passed ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                       {a.score}%
                     </div>
@@ -157,7 +155,7 @@ export default function StudentResultPage() {
                 )}
                 <span>
                   {isLocked
-                    ? isAr ? "مطلوب قرار الدكتور / الأدمن لفتح محاولة إضافية" : "Doctor / Admin Decision Needed for Extra Attempt"
+                    ? isAr ? "مطلوب قرار الدكتور / الأدمن بشأن إغلاق العملي" : "Doctor / Admin Decision Required"
                     : myRecord?.status === "approved"
                       ? isAr ? "تم اعتماد الدرجة رسمياً من الدكتور" : "Grade Officially Approved by Doctor"
                       : myRecord?.status === "reeval"
@@ -168,8 +166,8 @@ export default function StudentResultPage() {
               <p className="text-xs text-[#475569]">
                 {isLocked
                   ? isAr
-                    ? "تم إغلاق الجهاز العملي تلقائياً بعد المحاولة الثالثة. يمكن للأدمن منح محاولة استثنائية من لوحة التحكم."
-                    : "The device locked automatically after Attempt 3. Admin can grant an exceptional attempt from the Admin Console."
+                    ? "تم إغلاق العملي بناءً على متوسط نتائج الامتحانات الثلاثة (أقل من 75%). يمكن للأدمن أو الدكتور مراجعة الحالة."
+                    : "Practical was locked based on the 3-exam average (below 75%). Doctor/Admin can review your case."
                   : myRecord?.doctorNote ||
                     (isAr
                       ? "تقييم الذكاء الاصطناعي استرشادي، وتظهر ملاحظات الدكتور هنا فور اعتمادها من حساب الدكتور."
