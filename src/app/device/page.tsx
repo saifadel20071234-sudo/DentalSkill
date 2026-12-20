@@ -85,23 +85,21 @@ export default function DeviceSimulatorPage() {
   } = useApp();
   const isAr = locale === "ar";
 
-  const [stepView, setStepView] = useState<"card" | "place" | "result">("place");
   const [scanning, setScanning] = useState(false);
   const [simOutcome, setSimOutcome] = useState<"pass" | "fail">("fail");
   const [lastShown, setLastShown] = useState<DeviceAttemptRecord | null>(null);
+  const [showCardModal, setShowCardModal] = useState(false);
 
   useEffect(() => {
     if (deviceAttempts.length > 0 && !lastShown) {
       setLastShown(deviceAttempts[deviceAttempts.length - 1]);
-      if (deviceStatus === "passed" || deviceStatus === "locked") {
-        setStepView("result");
-      }
     }
-  }, [deviceAttempts, deviceStatus, lastShown]);
+  }, [deviceAttempts, lastShown]);
 
   const currentAttemptNum = Math.min(3, deviceAttempts.length + 1) as 1 | 2 | 3;
   const currentRule = ATTEMPT_THRESHOLDS[currentAttemptNum - 1];
   const isFinished = deviceStatus === "passed" || deviceStatus === "locked";
+  const activeResult = lastShown ?? deviceAttempts[deviceAttempts.length - 1] ?? null;
 
   const handleScanTooth = () => {
     if (scanning || isFinished) return;
@@ -111,468 +109,396 @@ export default function DeviceSimulatorPage() {
       recordDeviceAttempt(record);
       setLastShown(record);
       setScanning(false);
-      setStepView("result");
-    }, 1200);
-  };
-
-  const handleNextAttempt = () => {
-    setStepView("place");
+    }, 1350);
   };
 
   const handleReset = () => {
     resetDeviceAttempts();
     setLastShown(null);
-    setStepView("place");
     setSimOutcome("fail");
   };
 
-  const activeResult = lastShown ?? deviceAttempts[deviceAttempts.length - 1] ?? null;
+  const kpiCards = {
+    shape: activeResult?.shape ?? null,
+    cusp: activeResult?.cusp ?? null,
+    surface: activeResult?.surface ?? null,
+    occlusion: activeResult?.occlusion ?? null,
+  };
 
   return (
     <AppShell>
       <StepGuard allowedRoles={["student", "doctor", "admin"]} requireStep="studentVisited">
-        <div className="space-y-4">
-          {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-xl font-extrabold text-[#0B2545]">
-                {isAr
-                  ? "جهاز فحص السن بعد النحت (3 محاولات بنسب متدرجة)"
-                  : "Post-Carving Tooth Evaluation Unit (3 Graded Attempts)"}
+        <div
+          className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] text-white shadow-2xl min-h-[calc(100vh-145px)] flex flex-col justify-between p-5 sm:p-8"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 42%, rgba(14,165,233,0.28), rgba(7,17,31,0) 58%), linear-gradient(180deg, #06101E 0%, #091B33 52%, #040B15 100%)",
+          }}
+        >
+          {/* Top Studio Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-wide text-[#38BDF8]" dir="ltr">
+                <span className="w-2 h-2 rounded-full bg-[#22D3EE] shadow-[0_0_10px_#22D3EE]" />
+                <span>DENTALSKILL AI • HOLOGRAPHIC SCAN STUDIO</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+                {isAr ? "مسرح التقييم الهولوجرافي للسن" : "Holographic Tooth Evaluation Studio"}
               </h1>
-              <p className="text-xs text-[#475569] mt-0.5">
+              <p className="text-xs text-[#94A3B8]">
                 {isAr
-                  ? "يوضع السن داخل الجهاز بعد الانتهاء من النحت — المحاولة 1 (80%) • المحاولة 2 (75%) • المحاولة 3 (70%)."
-                  : "Place the carved tooth inside the unit after carving — Attempt 1 (80%) • Attempt 2 (75%) • Attempt 3 (70%)."}
+                  ? "ضع السن المنحوت داخل الحلقة لإجراء الفحص بعد النحت — 3 محاولات بنسب متدرجة (80% ← 75% ← 70%)."
+                  : "Place your carved tooth inside the ring for post-carving scanning — 3 graded attempts (80% → 75% → 70%)."}
               </p>
             </div>
+
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={() => setShowCardModal((v) => !v)}
+                className="px-3.5 py-2 rounded-xl bg-[#0B192E]/85 border border-[#1E3A5F] hover:border-[#22D3EE]/60 text-xs font-bold text-[#BAE6FD] inline-flex items-center gap-1.5 cursor-pointer transition backdrop-blur"
+              >
+                <CreditCard className="w-3.5 h-3.5 text-[#22D3EE]" />
+                <span>{isAr ? "بطاقة الطالب" : "Student Card"}</span>
+              </button>
+              <button
+                type="button"
                 onClick={handleReset}
-                className="px-3 py-2 rounded-lg border border-[#BAE6FD] bg-white hover:bg-[#E0F2FE] text-xs font-bold text-[#0B2545] inline-flex items-center gap-1.5 cursor-pointer transition"
+                className="px-3.5 py-2 rounded-xl bg-[#0B192E]/85 border border-[#1E3A5F] hover:border-[#38BDF8]/60 text-xs font-bold text-[#E2E8F0] inline-flex items-center gap-1.5 cursor-pointer transition backdrop-blur"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>{isAr ? "إعادة ضبط المحاكاة" : "Reset Simulation"}</span>
+                <span>{isAr ? "إعادة الضبط" : "Reset"}</span>
               </button>
               <Link
                 href="/doctor"
-                className="px-3.5 py-2 rounded-lg border border-[#BAE6FD] bg-white hover:bg-[#E0F2FE] text-xs font-bold text-[#0B2545] transition"
+                className="px-3.5 py-2 rounded-xl bg-[#0B192E]/85 border border-[#1E3A5F] hover:border-[#38BDF8]/60 text-xs font-bold text-[#BAE6FD] transition backdrop-blur"
               >
-                {isAr ? "عرض في لوحة الدكتور ↗" : "Doctor Portal ↗"}
+                {isAr ? "لوحة الدكتور ↗" : "Doctor Portal ↗"}
               </Link>
             </div>
           </div>
 
-          {/* Dark Navy-Slate Device Canvas */}
-          <div className="rounded-xl bg-[#0A192F] border border-[#1E3A5F] text-white p-4 sm:p-6 shadow-lg space-y-5">
-            {/* Device Top Strip + Card/Unit Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#1E3A5F]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-[#133563] border border-[#22D3EE]/40 flex items-center justify-center text-[#22D3EE]">
-                  <ScanLine className="w-4 h-4" />
+          {/* Inline Student Card Strip (toggleable) */}
+          {showCardModal && (
+            <div className="relative z-10 mt-4 p-4 rounded-xl bg-[#0B192E]/90 border border-[#22D3EE]/40 backdrop-blur grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <div className="text-[#94A3B8]">{isAr ? "اسم الطالب" : "Student Name"}</div>
+                <div className="font-extrabold text-white mt-0.5">
+                  {isAr ? DEMO_STUDENT.nameAr : DEMO_STUDENT.nameEn}
                 </div>
-                <div>
-                  <div className="text-xs font-extrabold text-[#22D3EE]" dir="ltr">
-                    Dental Skill AI — Post-Carving Scanner
+              </div>
+              <div>
+                <div className="text-[#94A3B8]">{isAr ? "الرقم الجامعي" : "University ID"}</div>
+                <div className="font-mono font-bold text-[#22D3EE] mt-0.5">{DEMO_STUDENT.id}</div>
+              </div>
+              <div>
+                <div className="text-[#94A3B8]">{isAr ? "المحاولات المتبقية" : "Remaining Attempts"}</div>
+                <div className="font-extrabold text-[#34D399] tabular-nums mt-0.5">
+                  {deviceStatus === "passed" ? 0 : 3 - deviceAttempts.length} / 3
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Status Banner (Pass / Fail / Lockout) */}
+          {activeResult && (
+            <div
+              className={`relative z-10 mt-5 px-4 py-3 rounded-xl border backdrop-blur flex flex-wrap items-center justify-between gap-3 ${
+                deviceStatus === "passed"
+                  ? "bg-[#064E3B]/75 border-[#10B981] text-[#D1FAE5]"
+                  : deviceStatus === "locked"
+                    ? "bg-[#450A0A]/85 border-[#EF4444] text-[#FECACA]"
+                    : "bg-[#451A03]/80 border-[#F59E0B] text-[#FEF3C7]"
+              }`}
+            >
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm font-extrabold">
+                {deviceStatus === "passed" ? (
+                  <CheckCircle2 className="w-5 h-5 text-[#34D399] shrink-0" />
+                ) : deviceStatus === "locked" ? (
+                  <Lock className="w-5 h-5 text-[#F87171] shrink-0" />
+                ) : (
+                  <AlertTriangle className="w-5 h-5 text-[#FBBF24] shrink-0" />
+                )}
+                <span>
+                  {deviceStatus === "passed"
+                    ? isAr
+                      ? `مبروك! اجتزت العملي من المحاولة ${activeResult.attempt} بنسبة ${activeResult.score}% (الهدف ${activeResult.threshold}%)`
+                      : `Passed practical on Attempt ${activeResult.attempt} with ${activeResult.score}% (Target ${activeResult.threshold}%)`
+                    : deviceStatus === "locked"
+                      ? isAr
+                        ? "تم إغلاق العملي — استُنفدت المحاولات الثلاث (3 / 3). تواصل مع الدكتور أو الأدمن لمحاولة استثنائية."
+                        : "Practical Locked — All 3 attempts exhausted (3 / 3). Request an exceptional attempt from Doctor/Admin."
+                      : isAr
+                        ? `المحاولة ${activeResult.attempt}: حققت ${activeResult.score}% (المطلوب ${activeResult.threshold}%) — عدّل السن وأعد الفحص`
+                        : `Attempt ${activeResult.attempt}: scored ${activeResult.score}% (target ${activeResult.threshold}%) — refine and re-scan`}
+                </span>
+              </div>
+              <span className="text-[11px] font-bold opacity-90">
+                {isAr ? activeResult.tipAr : activeResult.tipEn}
+              </span>
+            </div>
+          )}
+
+          {/* Center Holographic Stage + Floating Glass KPI Cards */}
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-8 flex-1">
+            {/* Start Side KPI Cards */}
+            <div className="lg:col-span-3 space-y-4 order-2 lg:order-1">
+              {[
+                { label: "Shape", sub: isAr ? "الشكل العام" : "Proportions", val: kpiCards.shape, color: "#38BDF8" },
+                { label: "Cusp", sub: isAr ? "دقة الحدبات" : "Cusp Definition", val: kpiCards.cusp, color: "#FBBF24" },
+              ].map((card) => (
+                <div
+                  key={card.label}
+                  className="p-5 rounded-2xl bg-[#0B192E]/75 backdrop-blur-md border border-[#1E3A5F] shadow-xl space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-xs font-extrabold text-white" dir="ltr">
+                        {card.label}
+                      </div>
+                      <div className="text-[11px] text-[#94A3B8]">{card.sub}</div>
+                    </div>
+                    <span className="text-2xl font-extrabold tabular-nums" style={{ color: card.color }}>
+                      {card.val !== null ? `${card.val}%` : "—"}
+                    </span>
                   </div>
-                  <div className="text-[11px] text-[#94A3B8]">
-                    {isAr
-                      ? "فحص السن بعد النحت • 3 محاولات كحد أقصى"
-                      : "Post-carving 3D scan • Maximum 3 attempts"}
+                  <div className="h-2 rounded-full bg-[#132844] overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${card.val ?? 0}%`, backgroundColor: card.color }}
+                    />
                   </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Central Holographic Ring + Laser Scanner Beam */}
+            <div className="lg:col-span-6 flex flex-col items-center justify-center order-1 lg:order-2 space-y-4">
+              <div
+                className={`relative w-72 h-72 sm:w-80 sm:h-80 rounded-full flex items-center justify-center overflow-hidden transition-all duration-500 ${
+                  deviceStatus === "passed"
+                    ? "border-2 border-dashed border-[#10B981]/70 shadow-[0_0_80px_rgba(16,185,129,0.28),inset_0_0_50px_rgba(16,185,129,0.16)]"
+                    : deviceStatus === "locked"
+                      ? "border-2 border-dashed border-[#EF4444]/70 shadow-[0_0_80px_rgba(239,68,68,0.25),inset_0_0_50px_rgba(239,68,68,0.14)]"
+                      : "border-2 border-dashed border-[#22D3EE]/60 shadow-[0_0_80px_rgba(14,165,233,0.28),inset_0_0_55px_rgba(34,211,238,0.16)]"
+                }`}
+              >
+                {/* Inner subtle grid circle */}
+                <div
+                  className="absolute inset-4 rounded-full opacity-25 pointer-events-none"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(rgba(34,211,238,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.35) 1px, transparent 1px)",
+                    backgroundSize: "24px 24px",
+                  }}
+                />
+
+                {/* Sweeping Laser Scan Beam (from Concept #1) */}
+                {deviceStatus !== "locked" && (
+                  <div
+                    className={`absolute left-0 right-0 h-[3px] pointer-events-none z-20 ${
+                      scanning ? "scan-beam-fast" : "scan-beam"
+                    }`}
+                    style={{
+                      background:
+                        deviceStatus === "passed"
+                          ? "linear-gradient(90deg, transparent, #34D399, transparent)"
+                          : "linear-gradient(90deg, transparent, #22D3EE, transparent)",
+                      boxShadow:
+                        deviceStatus === "passed"
+                          ? "0 0 18px #34D399, 0 0 36px rgba(52,211,153,0.6)"
+                          : "0 0 18px #22D3EE, 0 0 36px rgba(34,211,238,0.65)",
+                    }}
+                  />
+                )}
+
+                {/* Faint scan glow behind beam */}
+                <div
+                  className="absolute inset-0 rounded-full pointer-events-none"
+                  style={{
+                    background:
+                      "radial-gradient(circle at center, rgba(34,211,238,0.12) 0%, transparent 68%)",
+                  }}
+                />
+
+                {/* 3D Tooth Wireframe SVG */}
+                <svg
+                  viewBox="0 0 80 80"
+                  className={`relative z-10 w-44 h-44 sm:w-52 sm:h-52 fill-none transition-transform duration-500 ${
+                    scanning
+                      ? "stroke-[#22D3EE] scale-105 drop-shadow-[0_0_26px_rgba(34,211,238,0.75)]"
+                      : deviceStatus === "passed"
+                        ? "stroke-[#34D399] drop-shadow-[0_0_22px_rgba(52,211,153,0.55)]"
+                        : deviceStatus === "locked"
+                          ? "stroke-[#F87171] opacity-80"
+                          : "stroke-[#38BDF8] drop-shadow-[0_0_22px_rgba(56,189,248,0.5)]"
+                  }`}
+                  strokeWidth="1.9"
+                >
+                  <path d="M22 20 C22 10, 38 10, 40 18 C42 10, 58 10, 58 20 C62 34, 56 48, 52 66 C48 66, 44 48, 40 48 C36 48, 32 66, 28 66 C24 48, 18 34, 22 20 Z" />
+                  <path d="M26 24 Q40 31 54 24" stroke="#F59E0B" strokeDasharray="3 2" />
+                  <path d="M32 36 Q40 41 48 36" strokeOpacity="0.45" />
+                </svg>
+
+                {/* Floating live status badge at bottom of ring */}
+                <div className="absolute bottom-5 z-20 px-3.5 py-1 rounded-full bg-[#06101E]/85 border border-[#22D3EE]/40 text-[11px] font-extrabold text-[#BAE6FD] backdrop-blur">
+                  {scanning
+                    ? isAr ? "جاري المسح ثلاثي الأبعاد..." : "3D Scanning..."
+                    : activeResult
+                      ? isAr
+                        ? `النتيجة: ${activeResult.score}% / الهدف ${activeResult.threshold}%`
+                        : `Score: ${activeResult.score}% / Target ${activeResult.threshold}%`
+                      : isAr
+                        ? `جاهز لفحص المحاولة ${currentAttemptNum} (${currentRule.threshold}%)`
+                        : `Ready — Attempt ${currentAttemptNum} (${currentRule.threshold}%)`}
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setStepView("card")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
-                    stepView === "card"
-                      ? "bg-[#22D3EE] text-[#07111F]"
-                      : "bg-[#112240] text-[#BAE6FD]/80 border border-[#1E3A5F] hover:text-white"
-                  }`}
-                >
-                  {isAr ? "بيانات البطاقة" : "Card Info"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => !isFinished && setStepView("place")}
-                  disabled={isFinished}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                    isFinished
-                      ? "bg-[#112240]/50 text-[#64748B] border border-[#1E3A5F] cursor-not-allowed"
-                      : stepView === "place"
-                        ? "bg-[#22D3EE] text-[#07111F] cursor-pointer"
-                        : "bg-[#112240] text-[#BAE6FD]/80 border border-[#1E3A5F] hover:text-white cursor-pointer"
-                  }`}
-                >
-                  {isAr ? "وضع السن والفحص" : "Place & Scan"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => activeResult && setStepView("result")}
-                  disabled={!activeResult}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                    !activeResult
-                      ? "bg-[#112240]/50 text-[#64748B] border border-[#1E3A5F] cursor-not-allowed"
-                      : stepView === "result"
-                        ? "bg-[#22D3EE] text-[#07111F] cursor-pointer"
-                        : "bg-[#112240] text-[#BAE6FD]/80 border border-[#1E3A5F] hover:text-white cursor-pointer"
-                  }`}
-                >
-                  {isAr ? "نتيجة الفحص" : "Scan Result"}
-                </button>
+              <div className="text-center space-y-1">
+                <div className="text-xs font-extrabold text-[#38BDF8]" dir="ltr">
+                  Maxillary First Molar — Post-Carving 3D Scan
+                </div>
+                <div className="text-[11px] text-[#94A3B8] inline-flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#22D3EE]" />
+                  <span>{isAr ? "تقييم AI استرشادي — يخضع لاعتماد الدكتور" : "Advisory AI Score — Doctor Oversight"}</span>
+                </div>
               </div>
             </div>
 
-            {/* 3-Attempt Graded Threshold Tracker */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {/* End Side KPI Cards */}
+            <div className="lg:col-span-3 space-y-4 order-3">
+              {[
+                { label: "Surface", sub: isAr ? "نعومة السطح" : "Surface Quality", val: kpiCards.surface, color: "#34D399" },
+                { label: "Occlusion", sub: isAr ? "تطابق الإطباق" : "Alignment", val: kpiCards.occlusion, color: "#22D3EE" },
+              ].map((card) => (
+                <div
+                  key={card.label}
+                  className="p-5 rounded-2xl bg-[#0B192E]/75 backdrop-blur-md border border-[#1E3A5F] shadow-xl space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-xs font-extrabold text-white" dir="ltr">
+                        {card.label}
+                      </div>
+                      <div className="text-[11px] text-[#94A3B8]">{card.sub}</div>
+                    </div>
+                    <span className="text-2xl font-extrabold tabular-nums" style={{ color: card.color }}>
+                      {card.val !== null ? `${card.val}%` : "—"}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[#132844] overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${card.val ?? 0}%`, backgroundColor: card.color }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom Floating Docking Bar */}
+          <div className="relative z-10 rounded-2xl bg-[#0B192E]/90 backdrop-blur-md border border-[#38BDF8]/35 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            {/* 3 Attempt Pills */}
+            <div className="flex flex-wrap items-center gap-2">
               {ATTEMPT_THRESHOLDS.map((rule) => {
                 const done = deviceAttempts.find((a) => a.attempt === rule.attempt);
                 const isCurrent = !isFinished && currentAttemptNum === rule.attempt;
-                const isSkipped = deviceStatus === "passed" && !done;
 
                 return (
                   <div
                     key={rule.attempt}
-                    className={`rounded-lg p-3 border flex items-center justify-between transition ${
+                    className={`px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 border tabular-nums ${
                       done?.passed
-                        ? "bg-[#064E3B]/60 border-[#10B981]"
+                        ? "bg-[#064E3B]/80 border-[#10B981] text-[#34D399]"
                         : done && !done.passed
-                          ? "bg-[#450A0A]/60 border-[#EF4444]"
+                          ? "bg-[#450A0A]/80 border-[#EF4444] text-[#FCA5A5]"
                           : isCurrent
-                            ? "bg-[#133563] border-[#22D3EE]"
-                            : "bg-[#112240]/60 border-[#1E3A5F] opacity-70"
+                            ? "bg-[#22D3EE] border-[#22D3EE] text-[#061325]"
+                            : "bg-[#112240] border-[#1E3A5F] text-[#94A3B8]"
                     }`}
                   >
-                    <div>
-                      <div className="text-xs font-extrabold">
-                        {isAr ? `المحاولة ${rule.attempt}` : `Attempt ${rule.attempt}`}
-                      </div>
-                      <div className="text-[11px] text-[#BAE6FD] tabular-nums">
-                        {isAr ? `نسبة النجاح: ${rule.threshold}%` : `Pass target: ${rule.threshold}%`}
-                      </div>
-                    </div>
-                    <div className="text-end">
-                      {done ? (
-                        <div className={`text-xs font-extrabold tabular-nums inline-flex items-center gap-1 ${done.passed ? "text-[#34D399]" : "text-[#F87171]"}`}>
-                          {done.passed ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                          {done.score}%
-                        </div>
-                      ) : isCurrent ? (
-                        <span className="px-2 py-0.5 rounded bg-[#22D3EE] text-[#07111F] text-[10px] font-extrabold">
-                          {isAr ? "الحالية" : "Active"}
-                        </span>
-                      ) : isSkipped ? (
-                        <span className="text-[10px] font-semibold text-[#94A3B8]">
-                          {isAr ? "غير مطلوبة" : "Not needed"}
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-semibold text-[#94A3B8]">
-                          {isAr ? "مغلقة" : "Waiting"}
-                        </span>
-                      )}
-                    </div>
+                    {done?.passed ? (
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    ) : done && !done.passed ? (
+                      <XCircle className="w-3.5 h-3.5" />
+                    ) : null}
+                    <span>
+                      {isAr ? `م${rule.attempt}` : `A${rule.attempt}`}
+                      {done
+                        ? `: ${done.score}% / ${rule.threshold}%`
+                        : `: ${isAr ? "الهدف" : "Target"} ${rule.threshold}%`}
+                    </span>
                   </div>
                 );
               })}
             </div>
 
-            {/* View: Card Info */}
-            {stepView === "card" && (
-              <div className="max-w-sm mx-auto py-6 text-center space-y-4">
-                <div className="w-14 h-14 rounded-xl bg-[#133563] border border-[#22D3EE]/50 mx-auto flex items-center justify-center text-[#22D3EE]">
-                  <CreditCard className="w-7 h-7" />
-                </div>
-                <h2 className="text-lg font-extrabold">
-                  {isAr ? "بطاقة الطالب مُتحقّق منها" : "Student Card Verified"}
-                </h2>
-                <div className="space-y-2 text-start text-xs">
-                  <div className="p-3 rounded-lg bg-[#112240] border border-[#1E3A5F] flex justify-between">
-                    <span className="text-[#94A3B8]">{isAr ? "الطالب" : "Student"}</span>
-                    <span className="font-bold text-white">{isAr ? DEMO_STUDENT.nameAr : DEMO_STUDENT.nameEn}</span>
-                  </div>
-                  <div className="p-3 rounded-lg bg-[#112240] border border-[#1E3A5F] flex justify-between">
-                    <span className="text-[#94A3B8]">{isAr ? "الرقم الجامعي" : "Student ID"}</span>
-                    <span className="font-mono font-bold text-white">{DEMO_STUDENT.id}</span>
-                  </div>
-                  <div className="p-3 rounded-lg bg-[#112240] border border-[#1E3A5F] flex justify-between">
-                    <span className="text-[#94A3B8]">{isAr ? "المحاولات المتبقية" : "Remaining Attempts"}</span>
-                    <span className="font-bold text-[#22D3EE] tabular-nums">
-                      {deviceStatus === "passed" ? 0 : 3 - deviceAttempts.length} / 3
-                    </span>
-                  </div>
-                </div>
-                {!isFinished && (
+            {/* Demo Outcome Selector + Main Action */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {!isFinished && (
+                <div className="inline-flex items-center rounded-xl bg-[#07111F] border border-[#1E3A5F] p-1 text-[11px] font-bold">
                   <button
                     type="button"
-                    onClick={() => setStepView("place")}
-                    className="w-full py-2.5 rounded-lg bg-[#22D3EE] text-[#07111F] text-sm font-extrabold cursor-pointer hover:bg-[#38BDF8] transition"
-                  >
-                    {isAr ? "الانتقال لوضع السن" : "Go to Tooth Placement"}
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* View: Place Carved Tooth & Scan */}
-            {stepView === "place" && !isFinished && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center py-2">
-                <div className="lg:col-span-5 bg-[#07111F] border border-[#22D3EE]/35 rounded-xl p-6 text-center space-y-3 relative overflow-hidden">
-                  {scanning && (
-                    <div className="absolute inset-x-0 top-0 h-1 bg-[#22D3EE] animate-pulse" />
-                  )}
-                  <div className="text-[11px] font-bold text-[#22D3EE]" dir="ltr">
-                    {scanning ? "3D Scanning in Progress..." : "Carved Tooth Chamber — Ready"}
-                  </div>
-                  <svg
-                    viewBox="0 0 80 80"
-                    className={`w-28 h-28 mx-auto fill-none transition ${
-                      scanning ? "stroke-[#22D3EE] scale-105" : "stroke-[#38BDF8]"
+                    onClick={() => setSimOutcome("fail")}
+                    className={`px-2.5 py-1.5 rounded-lg cursor-pointer transition ${
+                      simOutcome === "fail" ? "bg-[#7F1D1D] text-white" : "text-[#94A3B8] hover:text-white"
                     }`}
-                    strokeWidth="2.2"
                   >
-                    <path d="M22 20 C22 10, 38 10, 40 18 C42 10, 58 10, 58 20 C62 34, 56 48, 52 66 C48 66, 44 48, 40 48 C36 48, 32 66, 28 66 C24 48, 18 34, 22 20 Z" />
-                    <path d="M26 24 Q40 31 54 24" stroke="#F59E0B" strokeDasharray="3 2" />
-                    {scanning && (
-                      <line x1="12" y1="40" x2="68" y2="40" stroke="#22D3EE" strokeWidth="2.5" />
-                    )}
-                  </svg>
-                  <div className="text-xs text-[#94A3B8]">
-                    {isAr
-                      ? "ضع السن المنحوت (Maxillary First Molar) داخل الحجرة ثم اضغط بدء الفحص"
-                      : "Place your carved Maxillary First Molar inside the chamber and start scanning"}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-7 space-y-4">
-                  <div className="space-y-1.5">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#133563] text-[#38BDF8] text-[11px] font-extrabold">
-                      {isAr
-                        ? `المحاولة ${currentAttemptNum} من 3 — المطلوب للنجاح: ${currentRule.threshold}%`
-                        : `Attempt ${currentAttemptNum} of 3 — Passing Target: ${currentRule.threshold}%`}
-                    </span>
-                    <h2 className="text-lg font-extrabold text-white">
-                      {isAr
-                        ? "التقييم يتم بعد الانتهاء من النحت فقط"
-                        : "Evaluation Runs After You Finish Carving"}
-                    </h2>
-                    <p className="text-xs text-[#CBD5E1] leading-relaxed">
-                      {isAr
-                        ? `بعد ما تخلّص نحت السن، حطّه داخل الجهاز عشان يفحصه بالذكاء الاصطناعي. لو حققت ${currentRule.threshold}% أو أكتر هتنجح وتنتهي من العملي فوراً. لو أقل، هيتاحلك التعديل وإعادة الفحص في المحاولة التالية.`
-                        : `Once finished carving, insert the tooth for AI scanning. Scoring ${currentRule.threshold}% or higher completes the practical immediately. Otherwise you can refine and use the next attempt.`}
-                    </p>
-                  </div>
-
-                  {/* Subtle Demo Mode Toggle for live presentation to doctor */}
-                  <div className="p-3 rounded-lg bg-[#112240] border border-[#1E3A5F] space-y-2">
-                    <div className="text-[11px] font-bold text-[#94A3B8]">
-                      {isAr
-                        ? "وضع العرض التجريبي (اختَر نتيجة الفحص لتجربة السيناريوهين أمام الدكتور):"
-                        : "Demo Simulation Outcome (choose to test pass or lockout live):"}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSimOutcome("fail")}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition ${
-                          simOutcome === "fail"
-                            ? "bg-[#7F1D1D] border-[#EF4444] text-white"
-                            : "bg-[#0A192F] border-[#1E3A5F] text-[#CBD5E1]"
-                        }`}
-                      >
-                        {isAr ? "محاكاة نتيجة أقل من المطلوب (رسوب)" : "Simulate Below Target (Fail)"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSimOutcome("pass")}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition ${
-                          simOutcome === "pass"
-                            ? "bg-[#065F46] border-[#10B981] text-white"
-                            : "bg-[#0A192F] border-[#1E3A5F] text-[#CBD5E1]"
-                        }`}
-                      >
-                        {isAr ? "محاكاة نتيجة أعلى من المطلوب (نجاح)" : "Simulate Above Target (Pass)"}
-                      </button>
-                    </div>
-                  </div>
-
+                    {isAr ? "تجربة رسوب" : "Demo Fail"}
+                  </button>
                   <button
                     type="button"
-                    onClick={handleScanTooth}
-                    disabled={scanning}
-                    className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#22D3EE] hover:bg-[#38BDF8] disabled:opacity-60 text-[#07111F] text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition"
+                    onClick={() => setSimOutcome("pass")}
+                    className={`px-2.5 py-1.5 rounded-lg cursor-pointer transition ${
+                      simOutcome === "pass" ? "bg-[#065F46] text-white" : "text-[#94A3B8] hover:text-white"
+                    }`}
                   >
-                    <ScanLine className="w-4 h-4" />
-                    <span>
-                      {scanning
-                        ? isAr ? "جاري فحص السن ثلاثي الأبعاد..." : "Scanning 3D Tooth..."
-                        : isAr
-                          ? `بدء فحص المحاولة ${currentAttemptNum}`
-                          : `Start Scan — Attempt ${currentAttemptNum}`}
-                    </span>
+                    {isAr ? "تجربة نجاح" : "Demo Pass"}
                   </button>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* View: Attempt Result / Passed / Locked */}
-            {stepView === "result" && activeResult && (
-              <div className="space-y-5 py-2">
-                {/* Status Banner */}
-                {deviceStatus === "passed" ? (
-                  <div className="p-4 rounded-xl bg-[#064E3B]/70 border-2 border-[#10B981] flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 text-[#34D399] font-extrabold text-sm">
-                      <CheckCircle2 className="w-5 h-5 shrink-0" />
-                      <span>
-                        {isAr
-                          ? `مبروك! نجحت في العملي من المحاولة ${activeResult.attempt} بنسبة ${activeResult.score}% (المطلوب ${activeResult.threshold}%)`
-                          : `Passed practical on Attempt ${activeResult.attempt} with ${activeResult.score}% (Target: ${activeResult.threshold}%)`}
-                      </span>
-                    </div>
-                    <span className="px-2.5 py-1 rounded bg-[#10B981] text-[#052E16] text-[11px] font-extrabold">
-                      {isAr ? "اكتمل العملي ✓" : "Practical Complete ✓"}
-                    </span>
-                  </div>
-                ) : deviceStatus === "locked" ? (
-                  <div className="p-4 rounded-xl bg-[#450A0A]/80 border-2 border-[#EF4444] space-y-1.5">
-                    <div className="flex items-center gap-2.5 text-[#FCA5A5] font-extrabold text-sm">
-                      <Lock className="w-5 h-5 shrink-0" />
-                      <span>
-                        {isAr
-                          ? "تم إغلاق العملي — استنفدت جميع المحاولات الثلاث (3 / 3)"
-                          : "Practical Locked — All 3 Attempts Exhausted (3 / 3)"}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#FECACA]">
-                      {isAr
-                        ? "لم يتم تحقيق النسبة المطلوبة في المحاولات الثلاث. يمكنك عرض النتيجة النهائية (راسب عملي) والتواصل مع الدكتور أو الأدمن لطلب فتح محاولة إضافية استثنائية."
-                        : "Target score was not met across 3 attempts. View your final result (Failed Practical) and request an exceptional attempt from your Doctor or Admin."}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="p-4 rounded-xl bg-[#451A03]/70 border-2 border-[#F59E0B] flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 text-[#FBBF24] font-extrabold text-sm">
-                      <AlertTriangle className="w-5 h-5 shrink-0" />
-                      <span>
-                        {isAr
-                          ? `لم تتجاوز المحاولة ${activeResult.attempt}: حققت ${activeResult.score}% والمطلوب ${activeResult.threshold}%`
-                          : `Attempt ${activeResult.attempt} not passed: scored ${activeResult.score}% (target ${activeResult.threshold}%)`}
-                      </span>
-                    </div>
-                    <span className="text-xs font-bold text-[#FDE68A]">
-                      {isAr
-                        ? `متبقي ${3 - deviceAttempts.length} محاولات`
-                        : `${3 - deviceAttempts.length} attempts left`}
-                    </span>
-                  </div>
-                )}
-
-                {/* Score Ring + Metrics */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                  <div className="md:col-span-4 text-center space-y-2.5">
-                    <div
-                      className={`w-32 h-32 rounded-full border-[6px] mx-auto flex flex-col items-center justify-center bg-[#07111F] ${
-                        activeResult.passed ? "border-[#10B981]" : "border-[#EF4444]"
-                      }`}
-                    >
-                      <span className="text-4xl font-extrabold tabular-nums">{activeResult.score}%</span>
-                      <span className="text-[11px] font-bold text-[#94A3B8] tabular-nums">
-                        {isAr ? `المطلوب ${activeResult.threshold}%` : `Target ${activeResult.threshold}%`}
-                      </span>
-                    </div>
-                    <div className="text-[11px] font-semibold text-[#BAE6FD] inline-flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>{isAr ? "تقييم AI استرشادي — يخضع لمراجعة الدكتور" : "Advisory AI Score — Doctor Oversight"}</span>
-                    </div>
-                  </div>
-
-                  <div className="md:col-span-8 space-y-3">
-                    {[
-                      { label: "Shape & Proportions", value: activeResult.shape, color: "#38BDF8" },
-                      { label: "Cusp Definition", value: activeResult.cusp, color: "#F59E0B" },
-                      { label: "Surface Quality", value: activeResult.surface, color: "#34D399" },
-                      { label: "Occlusion Alignment", value: activeResult.occlusion, color: "#22D3EE" },
-                    ].map((m) => (
-                      <div key={m.label} className="space-y-1">
-                        <div className="flex justify-between text-xs font-bold">
-                          <span>{m.label}</span>
-                          <span className="tabular-nums" style={{ color: m.color }}>
-                            {m.value}%
-                          </span>
-                        </div>
-                        <div className="h-2 bg-[#112240] rounded-full overflow-hidden">
-                          <div className="h-full rounded-full" style={{ width: `${m.value}%`, background: m.color }} />
-                        </div>
-                      </div>
-                    ))}
-                    <div className="p-3 rounded-lg bg-[#112240] border border-[#1E3A5F] text-xs text-[#E2E8F0]">
-                      <strong className="text-[#38BDF8]">{isAr ? "ملاحظة الجهاز:" : "Scanner Feedback:"}</strong>{" "}
-                      {isAr ? activeResult.tipAr : activeResult.tipEn}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[#1E3A5F]">
-                  {!isFinished && (
-                    <button
-                      type="button"
-                      onClick={handleNextAttempt}
-                      className="px-5 py-2.5 rounded-lg bg-[#F59E0B] hover:bg-[#D97706] text-[#07111F] text-xs font-extrabold cursor-pointer transition"
-                    >
-                      {isAr
-                        ? `تعديل السن وبدء المحاولة ${currentAttemptNum} (المطلوب ${currentRule.threshold}%)`
-                        : `Refine Tooth & Start Attempt ${currentAttemptNum} (${currentRule.threshold}%)`}
-                    </button>
-                  )}
-
-                  {isFinished && authRole === "student" && (
-                    <Link
-                      href="/student/result"
-                      className={`px-5 py-2.5 rounded-lg text-white text-xs font-extrabold transition ${
-                        deviceStatus === "passed"
-                          ? "bg-[#059669] hover:bg-[#047857]"
-                          : "bg-[#DC2626] hover:bg-[#B91C1C]"
-                      }`}
-                    >
-                      {deviceStatus === "passed"
-                        ? isAr ? "عرض النتيجة النهائية (الخطوة 5) ←" : "View Final Result (Step 5) →"
-                        : isAr ? "عرض النتيجة النهائية — راسب عملي (الخطوة 5) ←" : "View Final Result — Locked (Step 5) →"}
-                    </Link>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Attempts History Log */}
-            {deviceAttempts.length > 0 && (
-              <div className="pt-4 border-t border-[#1E3A5F] space-y-2">
-                <div className="text-xs font-extrabold text-[#BAE6FD]">
-                  {isAr ? "سجل المحاولات المسجّلة" : "Recorded Attempts Log"}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {deviceAttempts.map((a) => (
-                    <div
-                      key={a.attempt}
-                      className="p-2.5 rounded-lg bg-[#112240] border border-[#1E3A5F] flex items-center justify-between text-xs"
-                    >
-                      <span className="font-bold">
-                        {isAr ? `المحاولة ${a.attempt}` : `Attempt ${a.attempt}`}
-                      </span>
-                      <span className="tabular-nums text-[#CBD5E1]">
-                        {a.score}% / {a.threshold}%
-                      </span>
-                      <span className={`font-extrabold ${a.passed ? "text-[#34D399]" : "text-[#F87171]"}`}>
-                        {a.passed ? (isAr ? "ناجح" : "Pass") : isAr ? "راسب" : "Fail"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+              {!isFinished ? (
+                <button
+                  type="button"
+                  onClick={handleScanTooth}
+                  disabled={scanning}
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#0EA5E9] hover:from-[#38BDF8] hover:to-[#0284C7] disabled:opacity-60 text-[#061325] text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-[0_10px_28px_rgba(14,165,233,0.35)] transition"
+                >
+                  <ScanLine className="w-4 h-4" />
+                  <span>
+                    {scanning
+                      ? isAr ? "جاري الفحص..." : "Scanning..."
+                      : isAr
+                        ? `بدء الفحص الهولوجرافي — المحاولة ${currentAttemptNum}`
+                        : `Start Holographic Scan — Attempt ${currentAttemptNum}`}
+                  </span>
+                </button>
+              ) : authRole === "student" ? (
+                <Link
+                  href="/student/result"
+                  className={`px-6 py-3 rounded-xl text-white text-sm font-extrabold inline-flex items-center gap-2 transition shadow-lg ${
+                    deviceStatus === "passed"
+                      ? "bg-[#059669] hover:bg-[#047857]"
+                      : "bg-[#DC2626] hover:bg-[#B91C1C]"
+                  }`}
+                >
+                  {deviceStatus === "passed"
+                    ? isAr ? "عرض النتيجة النهائية (الخطوة 5) ←" : "View Final Result (Step 5) →"
+                    : isAr ? "عرض النتيجة النهائية — راسب عملي ←" : "View Final Result — Locked →"}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="px-6 py-3 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>{isAr ? "بدء تجربة جديدة" : "Start New Demo"}</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </StepGuard>

@@ -63,3 +63,23 @@ body {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Holographic 3D scanner beam inside circular chamber */
+@keyframes deviceScanBeam {
+  0%, 100% {
+    top: 12%;
+    opacity: 0.75;
+  }
+  50% {
+    top: 86%;
+    opacity: 1;
+  }
+}
+
+.scan-beam {
+  animation: deviceScanBeam 2.8s ease-in-out infinite;
+}
+
+.scan-beam-fast {
+  animation: deviceScanBeam 0.85s ease-in-out infinite;
+}
