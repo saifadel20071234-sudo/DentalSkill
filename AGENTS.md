@@ -26,7 +26,7 @@
   - Success: `#059669` | Warning: `#D97706` | Error: `#DC2626`
   - Radius: `8px` (`rounded-lg`)
 - **Layout:** `02. Slim Icon Rail` — 64px `#0B2545` slim vertical icon rail (desktop) + mobile bottom/drawer nav + minimal top bar (`Demo Role Switcher`, `AR / EN` toggle) + wide modular workspace.
-- **Typography:** `Dubai` (Arabic RTL primary with English medical terms) + `Inter` (English mode / labels), `tabular-nums` for all scores & GPA.
+- **Typography:** `Alexandria` (Arabic RTL primary with English medical terms) + `Inter` (English mode / labels) via `next/font/google`, `tabular-nums` for all scores & GPA.
 - **RTL & Accessibility:** Use CSS Logical Properties (`ms-`, `me-`, `ps-`, `pe-`) for seamless `AR` (RTL) ↔ `EN` (LTR) switching. Design **Mobile-First** (`375px+`) and cover all 4 UI states: Data, Loading (Skeleton), Empty, and Error.
 
 ## 4. Strict Engineering & Security Boundaries
