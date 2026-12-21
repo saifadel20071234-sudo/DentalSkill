@@ -63,18 +63,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const studentRail: RailItem[] = [
     { href: "/student/exam", label: isAr ? "2. الامتحان" : "2. Exam", mobileLabel: isAr ? "الامتحان" : "Exam", icon: <BookOpenCheck className="w-5 h-5" /> },
     {
-      href: "/student",
-      label: isAr ? "3. لوحة الطالب" : "3. Dashboard",
-      mobileLabel: isAr ? "الطالب" : "Student",
-      icon: <LayoutDashboard className="w-5 h-5" />,
+      href: "/device",
+      label: isAr ? "الجهاز" : "Device",
+      mobileLabel: isAr ? "الجهاز" : "Device",
+      icon: <MonitorSmartphone className="w-5 h-5" />,
       locked: !progress.examDone,
     },
     {
-      href: "/device",
-      label: isAr ? "4. الجهاز" : "4. Device",
-      mobileLabel: isAr ? "الجهاز" : "Device",
-      icon: <MonitorSmartphone className="w-5 h-5" />,
-      locked: !progress.studentVisited,
+      href: "/student",
+      label: isAr ? "لوحة الطالب" : "Dashboard",
+      mobileLabel: isAr ? "الطالب" : "Student",
+      icon: <LayoutDashboard className="w-5 h-5" />,
+      locked: !progress.deviceDone,
     },
     {
       href: "/student/result",

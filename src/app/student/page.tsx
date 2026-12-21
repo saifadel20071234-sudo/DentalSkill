@@ -26,7 +26,7 @@ export default function StudentDashboardPage() {
 
   return (
     <AppShell>
-      <StepGuard allowedRoles={["student"]} requireStep="examDone">
+      <StepGuard allowedRoles={["student"]} requireStep="deviceDone">
         <div className="space-y-6">
           {/* Welcome Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

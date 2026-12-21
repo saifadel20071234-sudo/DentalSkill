@@ -122,10 +122,14 @@ export default function DeviceSimulatorPage() {
   const [simOutcome, setSimOutcome] = useState<"pass" | "fail">("pass");
   const [lastShown, setLastShown] = useState<DeviceAttemptRecord | null>(null);
   const [showCardModal, setShowCardModal] = useState(false);
+  const [confirmedStart, setConfirmedStart] = useState(false);
 
   useEffect(() => {
-    if (deviceAttempts.length > 0 && !lastShown) {
-      setLastShown(deviceAttempts[deviceAttempts.length - 1]);
+    if (deviceAttempts.length > 0) {
+      setConfirmedStart(true);
+      if (!lastShown) {
+        setLastShown(deviceAttempts[deviceAttempts.length - 1]);
+      }
     }
   }, [deviceAttempts, lastShown]);
 
@@ -165,7 +169,64 @@ export default function DeviceSimulatorPage() {
 
   return (
     <AppShell>
-      <StepGuard allowedRoles={["student", "doctor", "admin"]} requireStep="studentVisited">
+      <StepGuard allowedRoles={["student", "doctor", "admin"]} requireStep="examDone">
+        {!confirmedStart && authRole === "student" ? (
+          <div className="min-h-[calc(100vh-145px)] flex items-center justify-center">
+            <div
+              className="w-full max-w-2xl rounded-2xl border border-[#1E3A5F] text-white p-8 sm:p-12 text-center space-y-6 shadow-2xl"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 0%, rgba(14,165,233,0.28), rgba(7,17,31,0) 62%), linear-gradient(180deg, #091B33 0%, #050E1C 100%)",
+              }}
+            >
+              <div className="w-20 h-20 rounded-2xl bg-[#133563] border border-[#22D3EE]/50 shadow-[0_0_40px_rgba(34,211,238,0.25)] mx-auto flex items-center justify-center text-[#22D3EE]">
+                <ScanLine className="w-10 h-10" />
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-xs font-extrabold text-[#38BDF8] tracking-wide" dir="ltr">
+                  Dental Skill AI • Practical Device Exam
+                </div>
+                <AnimatedHeading
+                  text={isAr ? "تأكيد بدء الامتحان العملي" : "Ready to Start the Practical Exam?"}
+                  className="text-2xl sm:text-3xl font-extrabold text-white"
+                />
+                <p className="text-xs sm:text-sm text-[#BAE6FD]/85 max-w-lg mx-auto leading-relaxed">
+                  {isAr
+                    ? "ستبدأ الآن تقييم الـ 3 امتحانات العملية على جهاز الفحص ثلاثي الأبعاد بعد النحت (يوم 1، يوم 2، يوم 3). يتم القرار النهائي بناءً على متوسط النتائج الثلاث (الحد الأدنى 75%)."
+                    : "You are about to begin the 3-day post-carving practical evaluation on the 3D scanner. Final pass/lock status is determined by your 3-exam average (min 75%)."}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                {PRACTICAL_EXAMS.map((ex) => (
+                  <div
+                    key={ex.attempt}
+                    className="rounded-xl bg-[#0B192E]/85 border border-[#1E3A5F] p-3.5 space-y-1"
+                  >
+                    <div className="font-extrabold text-[#38BDF8]">
+                      {isAr ? ex.dayLabelAr : ex.dayLabelEn}
+                    </div>
+                    <div className="text-[11px] text-[#CBD5E1]" dir="ltr">
+                      {ex.toothName}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setConfirmedStart(true)}
+                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#0EA5E9] hover:from-[#38BDF8] hover:to-[#0284C7] text-[#061325] text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(14,165,233,0.35)] cursor-pointer transition"
+                >
+                  <ScanLine className="w-4 h-4" />
+                  <span>{isAr ? "تأكيد وبدء امتحان الجهاز" : "Confirm & Start Practical Exam"}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
         <div
           className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] text-white shadow-2xl min-h-[calc(100vh-145px)] flex flex-col justify-between p-4 sm:p-8"
           style={{
@@ -546,6 +607,7 @@ export default function DeviceSimulatorPage() {
             </div>
           </div>
         </div>
+        )}
       </StepGuard>
     </AppShell>
   );

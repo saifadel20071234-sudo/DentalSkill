@@ -125,10 +125,10 @@ export default function McqExamPage() {
                     {showReview ? "Hide Exam" : "View Exam"}
                   </button>
                   <Link
-                    href="/student"
+                    href="/device"
                     className="px-6 py-2.5 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-extrabold transition shadow-sm"
                   >
-                    Continue to Next Stage →
+                    Continue to Practical Exam →
                   </Link>
                 </div>
               </MotionCard>
