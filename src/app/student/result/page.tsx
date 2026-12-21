@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Award, CheckCircle2, Lock, XCircle } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Award, CheckCircle2, Lock, XCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StepGuard } from "@/components/StepGuard";
 import { AnimatedHeading, CountUpNumber, MotionCard, StaggerGrid } from "@/components/MotionPrimitives";
@@ -23,6 +24,7 @@ export default function StudentResultPage() {
   const combined = Math.round(mcq * 0.4 + practicalAvg * 0.6);
   const isEligible = DEMO_STUDENT.cumulativeRate >= 2.5;
   const isLocked = deviceStatus === "locked";
+  const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
 
   return (
     <AppShell>
@@ -147,6 +149,16 @@ export default function StudentResultPage() {
               </div>
             </div>
           )}
+          {/* Go to Student Dashboard CTA */}
+          <div className="flex justify-center pt-2">
+            <Link
+              href="/student"
+              className="px-7 py-3 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-sm font-extrabold inline-flex items-center gap-2 shadow-sm transition"
+            >
+              <span>{isAr ? "الذهاب إلى لوحة معلومات الطالب" : "Go to Student Dashboard"}</span>
+              <ArrowIcon className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
       </StepGuard>
     </AppShell>
