@@ -62,11 +62,11 @@ export default function StudentResultPage() {
               <p className="text-xs text-white/80">
                 {isLocked
                   ? isAr
-                    ? `الرقم الجامعي #${DEMO_STUDENT.id} • متوسط الـ 3 امتحانات العملية (${practicalAvg}%) أقل من الحد الأدنى المطلوب (75%) — تم إغلاق العملي.`
-                    : `Student ID #${DEMO_STUDENT.id} • Your 3-exam practical average (${practicalAvg}%) is below the 75% threshold — practical is locked.`
+                    ? `الرقم الجامعي #${DEMO_STUDENT.id} • درجة الامتحان العملي (${practicalAvg}%) أقل من الحد الأدنى المطلوب (75%) — تم إغلاق العملي.`
+                    : `Student ID #${DEMO_STUDENT.id} • Your practical score (${practicalAvg}%) is below the 75% threshold — practical is locked.`
                   : isAr
-                    ? `الرقم الجامعي #${DEMO_STUDENT.id} • تم إتمام الامتحان النظري والـ 3 امتحانات العملية بنجاح (متوسط ${practicalAvg}%).`
-                    : `Student ID #${DEMO_STUDENT.id} • Completed theoretical exam and all 3 practical exams (average ${practicalAvg}%).`}
+                    ? `الرقم الجامعي #${DEMO_STUDENT.id} • تم إتمام الامتحان النظري والامتحان العملي بنجاح (${practicalAvg}%).`
+                    : `Student ID #${DEMO_STUDENT.id} • Completed theoretical and practical exams (${practicalAvg}%).`}
               </p>
             </div>
             <div
@@ -93,7 +93,11 @@ export default function StudentResultPage() {
               <div className="text-[11px] font-semibold text-[#0EA5E9]">{isAr ? "الوزن التقديري: 40%" : "Estimated weight: 40%"}</div>
             </MotionCard>
             <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-1.5 shadow-xs">
-              <div className="text-xs font-bold text-[#475569]">{isAr ? "متوسط الـ 3 امتحانات العملية" : "3-Exam Practical Average"}</div>
+              <div className="text-xs font-bold text-[#475569]">
+                {deviceAttempts.length > 1
+                  ? isAr ? "متوسط الـ 3 امتحانات العملية" : "3-Exam Practical Average"
+                  : isAr ? "درجة الامتحان العملي" : "Practical Exam Score"}
+              </div>
               <div className={`text-3xl font-extrabold tabular-nums ${isLocked ? "text-[#DC2626]" : "text-[#0EA5E9]"}`}>
                 <CountUpNumber value={practicalAvg} suffix="%" />
               </div>
@@ -114,8 +118,8 @@ export default function StudentResultPage() {
             </MotionCard>
           </StaggerGrid>
 
-          {/* 3-Day Practical Exams Summary */}
-          {deviceAttempts.length > 0 && (
+          {/* Practical Exams Summary */}
+          {deviceAttempts.length > 1 && (
             <div className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-3">
               <div className="text-sm font-extrabold text-[#0B2545]">
                 {isAr ? "ملخص نتائج الـ 3 امتحانات العملية (على 3 أيام)" : "Summary of the 3 Practical Exams (Across 3 Days)"}

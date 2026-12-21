@@ -17,7 +17,8 @@ import { AnimatedBar, AnimatedHeading, CountUpNumber } from "@/components/Motion
 import { DeviceAttemptRecord, useApp } from "@/context/AppContext";
 
 const PASS_THRESHOLD = 75;
-const RMSE_TOLERANCE_MM = 0.4;
+// Archived for V2: set to true to show all 3 exams across 3 days
+const ENABLE_MULTI_DAY_EXAMS = false;
 
 const PRACTICAL_EXAMS: {
   attempt: 1 | 2 | 3;
@@ -81,8 +82,8 @@ function buildSimulatedExam(
       occlusion,
       surface,
       rmseMm,
-      tipAr: `تم تسجيل نتيجة ${examMeta.dayLabelAr} (${score}%) بنجاح — RMSE: ${rmseMm} mm ضمن هامش السماح (±${RMSE_TOLERANCE_MM.toFixed(2)} mm).`,
-      tipEn: `Recorded ${examMeta.dayLabelEn} (${score}%) — RMSE ${rmseMm} mm within ±${RMSE_TOLERANCE_MM.toFixed(2)} mm tolerance.`,
+      tipAr: `تم تسجيل نتيجة ${examMeta.dayLabelAr} (${score}%) بنجاح.`,
+      tipEn: `Recorded ${examMeta.dayLabelEn} (${score}%) successfully.`,
     };
   }
 
@@ -90,8 +91,8 @@ function buildSimulatedExam(
   const rmseMm = examMeta.attempt === 1 ? 0.58 : examMeta.attempt === 2 ? 0.62 : 0.67;
   const tips = {
     1: {
-      ar: "حافة القاطع (Incisal Edge) تحتاج توازناً أدق مقارنة بالنموذج المرجعي (RMSE أعلى من 0.40 mm).",
-      en: "Incisal edge alignment deviates beyond the ±0.40 mm 3D reference tolerance.",
+      ar: "حافة القاطع (Incisal Edge) تحتاج توازناً أدق مقارنة بالنموذج المرجعي.",
+      en: "Incisal edge alignment deviates from the 3D reference model.",
     },
     2: {
       ar: "الفارق بين الحدبة الشدقية واللسانية أقل من المطلوب في الضاحك الأول.",
@@ -145,18 +146,21 @@ export default function DeviceSimulatorPage() {
   const [lastShown, setLastShown] = useState<DeviceAttemptRecord | null>(null);
   const [confirmedStart, setConfirmedStart] = useState(false);
 
+  const requiredExams = ENABLE_MULTI_DAY_EXAMS ? 3 : 1;
+
   useEffect(() => {
-    if (deviceAttempts.length >= 3) {
+    if (deviceAttempts.length >= requiredExams) {
       setConfirmedStart(true);
     }
     if (deviceAttempts.length > 0 && !lastShown) {
       setLastShown(deviceAttempts[deviceAttempts.length - 1]);
     }
-  }, [deviceAttempts, lastShown]);
+  }, [deviceAttempts, lastShown, requiredExams]);
 
-  const currentExamNum = Math.min(3, deviceAttempts.length + 1) as 1 | 2 | 3;
+  const currentExamNum = Math.min(requiredExams, deviceAttempts.length + 1) as 1 | 2 | 3;
   const currentExam = PRACTICAL_EXAMS[currentExamNum - 1];
-  const isFinished = deviceAttempts.length >= 3 && (deviceStatus === "passed" || deviceStatus === "locked");
+  const isFinished =
+    deviceAttempts.length >= requiredExams && (deviceStatus === "passed" || deviceStatus === "locked");
   const activeResult = lastShown ?? deviceAttempts[deviceAttempts.length - 1] ?? null;
 
   const avgScore =
@@ -234,7 +238,7 @@ export default function DeviceSimulatorPage() {
 
               <div className="space-y-2">
                 <div className="text-xs font-extrabold text-[#38BDF8] tracking-wide" dir="ltr">
-                  Dental Skill AI • {currentExam.dayLabelEn}
+                  Dental Skill AI • Practical Exam
                 </div>
                 <AnimatedHeading
                   text={isAr ? "تأكيد بدء الامتحان العملي" : "Confirm Practical Exam"}
@@ -245,7 +249,9 @@ export default function DeviceSimulatorPage() {
               {/* Show ONLY the current open exam */}
               <div className="max-w-sm mx-auto rounded-xl bg-[#0B192E]/90 border border-[#22D3EE]/45 p-5 space-y-1.5">
                 <div className="text-sm font-extrabold text-[#38BDF8]">
-                  {isAr ? currentExam.dayLabelAr : currentExam.dayLabelEn}
+                  {ENABLE_MULTI_DAY_EXAMS
+                    ? isAr ? currentExam.dayLabelAr : currentExam.dayLabelEn
+                    : isAr ? "الامتحان العملي" : "Practical Exam"}
                 </div>
                 <div className="text-base font-extrabold text-white" dir="ltr">
                   {currentExam.toothName}
@@ -316,15 +322,15 @@ export default function DeviceSimulatorPage() {
                 <span>
                   {isFinished && deviceStatus === "passed"
                     ? isAr
-                      ? `القرار النهائي: ناجح عملي! المتوسط العام للـ 3 امتحانات ${avgScore}% (≥ ${PASS_THRESHOLD}%)`
-                      : `Final Decision: Passed Practical! 3-Exam Average is ${avgScore}% (≥ ${PASS_THRESHOLD}%)`
+                      ? `ناجح عملي! تم اجتياز التقييم بنسبة ${avgScore}% (≥ ${PASS_THRESHOLD}%)`
+                      : `Passed Practical! Score is ${avgScore}% (≥ ${PASS_THRESHOLD}%)`
                     : isFinished && deviceStatus === "locked"
                       ? isAr
-                        ? `القرار النهائي: تم إغلاق العملي — المتوسط العام ${avgScore}% أقل من ${PASS_THRESHOLD}%. تواصل مع الدكتور أو الأدمن.`
-                        : `Final Decision: Practical Locked — 3-Exam Average is ${avgScore}% (below ${PASS_THRESHOLD}%). Contact Doctor/Admin.`
+                        ? `تم إغلاق العملي — النتيجة ${avgScore}% أقل من ${PASS_THRESHOLD}%. تواصل مع الدكتور أو الأدمن.`
+                        : `Practical Locked — Score is ${avgScore}% (below ${PASS_THRESHOLD}%). Contact Doctor/Admin.`
                       : isAr
-                        ? `تم حفظ نتيجة ${activeResult.dayLabelAr}: ${activeResult.score}% — أكمل باقي الامتحانات لإصدار القرار النهائي`
-                        : `Saved ${activeResult.dayLabelEn}: ${activeResult.score}% — Complete remaining exams for final decision`}
+                        ? `تم حفظ نتيجة ${activeResult.dayLabelAr}: ${activeResult.score}%`
+                        : `Saved ${activeResult.dayLabelEn}: ${activeResult.score}%`}
                 </span>
               </div>
               <span className="text-[11px] font-bold opacity-90">
@@ -430,9 +436,7 @@ export default function DeviceSimulatorPage() {
 
               <div className="text-center space-y-1">
                 <div className="text-xs font-extrabold text-[#38BDF8]" dir="ltr">
-                  {isFinished
-                    ? "All 3 Practical Exams Evaluated"
-                    : `${currentExam.toothName} — ${isAr ? currentExam.toothAr : "Post-Carving Scan"}`}
+                  {`${currentExam.toothName} — ${isAr ? currentExam.toothAr : "Post-Carving Scan"}`}
                 </div>
                 {!isFinished && (
                   <div className="text-[11px] text-[#BAE6FD]/80">
@@ -539,9 +543,9 @@ export default function DeviceSimulatorPage() {
 
           {/* Bottom Floating Docking Bar */}
           <div className="relative z-10 rounded-2xl bg-[#0B192E]/90 backdrop-blur-md border border-[#38BDF8]/35 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-            {/* 3 Exam Days Pills */}
+            {/* Exam Day Pill (Exam 2 & 3 archived in V2 via ENABLE_MULTI_DAY_EXAMS) */}
             <div className="flex flex-wrap items-center gap-2">
-              {PRACTICAL_EXAMS.map((exam) => {
+              {PRACTICAL_EXAMS.slice(0, requiredExams).map((exam) => {
                 const done = deviceAttempts.find((a) => a.attempt === exam.attempt);
                 const isCurrent = !isFinished && currentExamNum === exam.attempt;
 
@@ -566,8 +570,10 @@ export default function DeviceSimulatorPage() {
                       <CalendarDays className="w-3.5 h-3.5" />
                     )}
                     <span>
-                      {isAr ? `يوم ${exam.attempt}` : `Day ${exam.attempt}`}
-                      {done ? `: ${done.score}%` : `: ${isAr ? "قيد الانتظار" : "Pending"}`}
+                      {ENABLE_MULTI_DAY_EXAMS
+                        ? isAr ? `يوم ${exam.attempt}` : `Day ${exam.attempt}`
+                        : isAr ? "الامتحان العملي" : "Practical Exam"}
+                      {done ? `: ${done.score}%` : `: ${isAr ? "جاهز للفحص" : "Ready"}`}
                     </span>
                   </div>
                 );
@@ -610,9 +616,13 @@ export default function DeviceSimulatorPage() {
                   <span>
                     {scanning
                       ? isAr ? "جاري الفحص..." : "Scanning..."
-                      : isAr
-                        ? `فحص وتسجيل ${currentExam.dayLabelAr}`
-                        : `Scan & Record ${currentExam.dayLabelEn}`}
+                      : ENABLE_MULTI_DAY_EXAMS
+                        ? isAr
+                          ? `فحص وتسجيل ${currentExam.dayLabelAr}`
+                          : `Scan & Record ${currentExam.dayLabelEn}`
+                        : isAr
+                          ? "فحص وتسجيل النتيجة"
+                          : "Scan & Record Result"}
                   </span>
                 </button>
               ) : authRole === "student" ? (
@@ -625,7 +635,7 @@ export default function DeviceSimulatorPage() {
                   }`}
                 >
                   {deviceStatus === "passed"
-                    ? isAr ? "عرض النتيجة النهائية (الخطوة 5) ←" : "View Final Result (Step 5) →"
+                    ? isAr ? "عرض النتيجة النهائية ←" : "View Final Result →"
                     : isAr ? "عرض النتيجة النهائية — العملي مغلق ←" : "View Final Result — Locked →"}
                 </Link>
               ) : (

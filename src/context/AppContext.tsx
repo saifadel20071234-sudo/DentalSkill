@@ -70,6 +70,9 @@ interface AppContextValue {
   setLastExamScore: (score: number | null) => void;
 }
 
+// Archived for V2: set to true to require all 3 practical exams across 3 days
+const ENABLE_MULTI_DAY_EXAMS = false;
+
 const DEFAULT_PROGRESS: StudentProgress = {
   examDone: false,
   studentVisited: false,
@@ -189,7 +192,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       );
       const avgScore = Math.round(next.reduce((sum, a) => sum + a.score, 0) / next.length);
       setDeviceScore(avgScore);
-      if (next.length >= 3) {
+      const requiredCount = ENABLE_MULTI_DAY_EXAMS ? 3 : 1;
+      if (next.length >= requiredCount) {
         if (avgScore >= 75) {
           setDeviceStatus("passed");
         } else {
