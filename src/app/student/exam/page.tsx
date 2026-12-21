@@ -112,8 +112,8 @@ export default function McqExamPage() {
                 </h2>
                 <p className="text-xs text-[#475569]">
                   {submitted
-                    ? `You answered ${correctCount} out of ${questions.length} questions correctly. Only one attempt is allowed.`
-                    : "Your exam has already been submitted. Only one attempt is allowed."}
+                    ? `You answered ${correctCount} out of ${questions.length} questions correctly.`
+                    : "Your exam has already been submitted."}
                 </p>
                 <div className="flex items-center justify-center pt-2">
                   <Link
