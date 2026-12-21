@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { Award, CheckCircle2, Lock, RotateCcw, ShieldCheck, XCircle } from "lucide-react";
+import { Award, CheckCircle2, Lock, XCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StepGuard } from "@/components/StepGuard";
 import { AnimatedHeading, CountUpNumber, MotionCard, StaggerGrid } from "@/components/MotionPrimitives";
@@ -16,15 +15,12 @@ export default function StudentResultPage() {
     deviceScore,
     deviceAttempts,
     deviceStatus,
-    students,
-    resetStudentJourney,
   } = useApp();
   const isAr = locale === "ar";
 
   const mcq = lastExamScore ?? DEMO_STUDENT.mcqMastery;
   const practicalAvg = deviceScore ?? 0;
   const combined = Math.round(mcq * 0.4 + practicalAvg * 0.6);
-  const myRecord = students.find((s) => s.id === DEMO_STUDENT.id);
   const isEligible = DEMO_STUDENT.cumulativeRate >= 2.5;
   const isLocked = deviceStatus === "locked";
 
@@ -151,56 +147,6 @@ export default function StudentResultPage() {
               </div>
             </div>
           )}
-
-          {/* Doctor Approval / Escalation Status */}
-          <div className="bg-white border border-[#BAE6FD] rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="text-sm font-extrabold text-[#0B2545] flex items-center gap-2">
-                {isLocked ? (
-                  <Lock className="w-5 h-5 text-[#DC2626]" />
-                ) : myRecord?.status === "approved" ? (
-                  <CheckCircle2 className="w-5 h-5 text-[#059669]" />
-                ) : (
-                  <ShieldCheck className="w-5 h-5 text-[#0EA5E9]" />
-                )}
-                <span>
-                  {isLocked
-                    ? isAr ? "مطلوب قرار الدكتور / الأدمن بشأن إغلاق العملي" : "Doctor / Admin Decision Required"
-                    : myRecord?.status === "approved"
-                      ? isAr ? "تم اعتماد الدرجة رسمياً من الدكتور" : "Grade Officially Approved by Doctor"
-                      : myRecord?.status === "reeval"
-                        ? isAr ? "طلب الدكتور إعادة تقييم العينة" : "Doctor Requested Re-evaluation"
-                        : isAr ? "بانتظار مراجعة واعتماد الدكتور النهائي" : "Pending Final Doctor Sign-Off"}
-                </span>
-              </div>
-              <p className="text-xs text-[#475569]">
-                {isLocked
-                  ? isAr
-                    ? "تم إغلاق العملي بناءً على متوسط نتائج الامتحانات الثلاثة (أقل من 75%). يمكن للأدمن أو الدكتور مراجعة الحالة."
-                    : "Practical was locked based on the 3-exam average (below 75%). Doctor/Admin can review your case."
-                  : myRecord?.doctorNote ||
-                    (isAr
-                      ? "تقييم الذكاء الاصطناعي استرشادي، وتظهر ملاحظات الدكتور هنا فور اعتمادها من حساب الدكتور."
-                      : "AI score is advisory. Doctor notes appear here once approved from the Doctor portal.")}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 shrink-0">
-              <Link
-                href="/student/exam"
-                onClick={resetStudentJourney}
-                className="px-4 py-2 rounded-lg border border-[#BAE6FD] bg-[#EEF6FC] hover:bg-[#E0F2FE] text-[#0B2545] text-xs font-bold inline-flex items-center gap-1.5"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>{isAr ? "إعادة التجربة من الامتحان" : "Restart from Exam"}</span>
-              </Link>
-              <Link
-                href="/student"
-                className="px-4 py-2 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-bold"
-              >
-                {isAr ? "العودة للوحة الطالب" : "Student Dashboard"}
-              </Link>
-            </div>
-          </div>
         </div>
       </StepGuard>
     </AppShell>
