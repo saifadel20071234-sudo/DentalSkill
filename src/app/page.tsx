@@ -71,7 +71,7 @@ export default function RoleLoginPage() {
     <AppShell>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Brand Panel */}
-        <div className="lg:col-span-5 rounded-xl bg-[#0B2545] text-white p-7 sm:p-8 flex flex-col justify-between border border-[#1E3A5F]">
+        <div className="order-2 lg:order-1 lg:col-span-5 rounded-xl bg-[#0B2545] text-white p-6 sm:p-8 flex flex-col justify-between border border-[#1E3A5F]">
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#133563] border border-[#38BDF8]/40 text-[#38BDF8] text-xs font-bold">
               <GraduationCap className="w-4 h-4" />
@@ -107,7 +107,7 @@ export default function RoleLoginPage() {
         </div>
 
         {/* Role Selector & Form */}
-        <div className="lg:col-span-7 bg-white border border-[#BAE6FD] rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="order-1 lg:order-2 lg:col-span-7 bg-white border border-[#BAE6FD] rounded-xl p-5 sm:p-8 space-y-6">
           <div>
             <h2 className="text-xl font-extrabold text-[#0B2545]">
               {isAr ? "اختر نوع الحساب وسجّل الدخول" : "Choose Your Role & Sign In"}

@@ -166,7 +166,7 @@ export default function DeviceSimulatorPage() {
     <AppShell>
       <StepGuard allowedRoles={["student", "doctor", "admin"]} requireStep="studentVisited">
         <div
-          className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] text-white shadow-2xl min-h-[calc(100vh-145px)] flex flex-col justify-between p-5 sm:p-8"
+          className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] text-white shadow-2xl min-h-[calc(100vh-145px)] flex flex-col justify-between p-4 sm:p-8"
           style={{
             background:
               "radial-gradient(ellipse at 50% 42%, rgba(14,165,233,0.28), rgba(7,17,31,0) 58%), linear-gradient(180deg, #06101E 0%, #091B33 52%, #040B15 100%)",
@@ -291,7 +291,7 @@ export default function DeviceSimulatorPage() {
           )}
 
           {/* Center Holographic Stage + Floating Glass KPI Cards */}
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-8 flex-1">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center my-5 lg:my-8 flex-1">
             {/* Start Side KPI Cards */}
             <div className="lg:col-span-3 space-y-4 order-2 lg:order-1">
               {[
@@ -326,7 +326,7 @@ export default function DeviceSimulatorPage() {
             {/* Central Holographic Ring + Laser Scanner Beam */}
             <div className="lg:col-span-6 flex flex-col items-center justify-center order-1 lg:order-2 space-y-4">
               <div
-                className={`relative w-72 h-72 sm:w-80 sm:h-80 rounded-full flex items-center justify-center overflow-hidden transition-all duration-500 ${
+                className={`relative w-60 h-60 sm:w-80 sm:h-80 rounded-full flex items-center justify-center overflow-hidden transition-all duration-500 ${
                   isFinished && deviceStatus === "passed"
                     ? "border-2 border-dashed border-[#10B981]/70 shadow-[0_0_80px_rgba(16,185,129,0.28),inset_0_0_50px_rgba(16,185,129,0.16)]"
                     : isFinished && deviceStatus === "locked"
@@ -372,7 +372,7 @@ export default function DeviceSimulatorPage() {
 
                 <svg
                   viewBox="0 0 80 80"
-                  className={`relative z-10 w-44 h-44 sm:w-52 sm:h-52 fill-none transition-transform duration-500 ${
+                  className={`relative z-10 w-36 h-36 sm:w-52 sm:h-52 fill-none transition-transform duration-500 ${
                     scanning
                       ? "stroke-[#22D3EE] scale-105 drop-shadow-[0_0_26px_rgba(34,211,238,0.75)]"
                       : isFinished && deviceStatus === "passed"
@@ -517,7 +517,7 @@ export default function DeviceSimulatorPage() {
                   type="button"
                   onClick={handleScanTooth}
                   disabled={scanning}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#0EA5E9] hover:from-[#38BDF8] hover:to-[#0284C7] disabled:opacity-60 text-[#061325] text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-[0_10px_28px_rgba(14,165,233,0.35)] transition"
+                  className="w-full sm:w-auto justify-center px-6 py-3 rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#0EA5E9] hover:from-[#38BDF8] hover:to-[#0284C7] disabled:opacity-60 text-[#061325] text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-[0_10px_28px_rgba(14,165,233,0.35)] transition"
                 >
                   <ScanLine className="w-4 h-4" />
                   <span>
