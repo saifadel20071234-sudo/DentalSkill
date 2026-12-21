@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, QrCode } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { QrLoginModal } from "@/components/QrLoginModal";
 import { AuthRole, useApp } from "@/context/AppContext";
 
 function detectRoleFromId(raw: string): Exclude<AuthRole, "guest"> {
@@ -23,6 +24,22 @@ export default function RoleLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [qrOpen, setQrOpen] = useState(false);
+
+  const completeLogin = useCallback(
+    (rawId: string) => {
+      const role = detectRoleFromId(rawId);
+      loginAs(role);
+      if (role === "doctor") {
+        router.push("/doctor");
+      } else if (role === "admin") {
+        router.push("/admin");
+      } else {
+        router.push("/student/exam");
+      }
+    },
+    [loginAs, router]
+  );
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,19 +55,20 @@ export default function RoleLoginPage() {
 
     setError("");
     setSubmitting(true);
-    const role = detectRoleFromId(cleanId);
 
     window.setTimeout(() => {
-      loginAs(role);
-      if (role === "doctor") {
-        router.push("/doctor");
-      } else if (role === "admin") {
-        router.push("/admin");
-      } else {
-        router.push("/student/exam");
-      }
+      completeLogin(cleanId);
     }, 450);
   };
+
+  const handleQrDetected = useCallback(
+    (idValue: string) => {
+      setQrOpen(false);
+      setSubmitting(true);
+      completeLogin(idValue);
+    },
+    [completeLogin]
+  );
 
   const quickFill = (demoId: string) => {
     setIdentifier(demoId);
@@ -171,6 +189,21 @@ export default function RoleLoginPage() {
                 <span>{isAr ? "تسجيل الدخول" : "Sign In"}</span>
               )}
             </button>
+
+            <div className="flex items-center gap-3 py-0.5">
+              <div className="h-px flex-1 bg-[#E0F2FE]" />
+              <span className="text-[11px] font-bold text-[#94A3B8]">{isAr ? "أو" : "OR"}</span>
+              <div className="h-px flex-1 bg-[#E0F2FE]" />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setQrOpen(true)}
+              className="w-full py-3 rounded-xl border border-[#BAE6FD] bg-[#F8FBFE] hover:bg-[#E0F2FE] text-[#0B2545] text-xs font-extrabold inline-flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              <QrCode className="w-4 h-4 text-[#0EA5E9]" />
+              <span>{isAr ? "تسجيل الدخول بـ QR" : "Sign In with QR Code"}</span>
+            </button>
           </form>
 
           {/* Ultra-subtle demo IDs autofill strip */}
@@ -201,6 +234,13 @@ export default function RoleLoginPage() {
           </div>
         </div>
       </div>
+
+      <QrLoginModal
+        open={qrOpen}
+        isAr={isAr}
+        onClose={() => setQrOpen(false)}
+        onDetected={handleQrDetected}
+      />
     </AppShell>
   );
 }
