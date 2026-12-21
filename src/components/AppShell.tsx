@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   Award,
   BookOpenCheck,
-  CheckCircle2,
   ClipboardList,
   Globe,
   History,
@@ -124,14 +123,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ? isAr ? "حساب الأدمن" : "Admin Portal"
         : isAr ? "حساب الطالب" : "Student Portal";
 
-  const studentSteps = [
-    { num: 1, label: isAr ? "تسجيل الدخول" : "Login", done: true, href: "/", unlocked: true },
-    { num: 2, label: isAr ? "الامتحان" : "Exam", done: progress.examDone, href: "/student/exam", unlocked: true },
-    { num: 3, label: isAr ? "لوحة الطالب" : "Student", done: progress.studentVisited, href: "/student", unlocked: progress.examDone },
-    { num: 4, label: isAr ? "الجهاز" : "Device", done: progress.deviceDone, href: "/device", unlocked: progress.studentVisited },
-    { num: 5, label: isAr ? "النتيجة" : "Result", done: progress.deviceDone, href: "/student/result", unlocked: progress.deviceDone },
-  ];
-
   return (
     <div className="min-h-screen flex bg-[#EEF6FC] text-[#0B2545]">
       {/* Desktop Slim Icon Rail (64px) */}
@@ -225,60 +216,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           </div>
-
-          {/* Sequential Stepper Bar for Student Only */}
-          {authRole === "student" && (
-            <div className="px-4 sm:px-6 py-2.5 bg-[#F4F9FD] border-t border-[#E0F2FE] overflow-x-auto">
-              <div className="flex items-center gap-2 min-w-max max-w-4xl mx-auto">
-                {studentSteps.map((step, idx) => {
-                  const isCurrent = pathname === step.href;
-                  return (
-                    <React.Fragment key={step.num}>
-                      {step.unlocked && step.num > 1 ? (
-                        <Link
-                          href={step.href}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition ${
-                            isCurrent
-                              ? "bg-[#0EA5E9] text-white"
-                              : step.done
-                                ? "bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]"
-                                : "bg-white text-[#0B2545] border border-[#BAE6FD] hover:border-[#0EA5E9]"
-                          }`}
-                        >
-                          {step.done && !isCurrent ? (
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          ) : (
-                            <span className="tabular-nums">{step.num}.</span>
-                          )}
-                          <span>{step.label}</span>
-                        </Link>
-                      ) : (
-                        <div
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                            step.num === 1
-                              ? "bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]"
-                              : "bg-[#E2E8F0]/70 text-[#64748B] cursor-not-allowed"
-                          }`}
-                        >
-                          {step.num === 1 ? (
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          ) : (
-                            <Lock className="w-3 h-3" />
-                          )}
-                          <span>
-                            {step.num}. {step.label}
-                          </span>
-                        </div>
-                      )}
-                      {idx < studentSteps.length - 1 && (
-                        <div className={`w-6 h-0.5 rounded ${step.done ? "bg-[#059669]" : "bg-[#BAE6FD]"}`} />
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </header>
 
         {/* Page Body */}
