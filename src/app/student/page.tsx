@@ -11,7 +11,6 @@ import {
   Clock,
   History,
   Lock,
-  QrCode,
   ScanLine,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -200,21 +199,6 @@ export default function StudentDashboardPage() {
                 ))}
               </div>
             </div>
-
-            <Link
-              href="/student/profile"
-              className="block rounded-lg bg-[#0B2545] hover:bg-[#133563] text-white p-4 border border-[#1E3A5F] transition"
-            >
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <div className="text-xs font-bold text-[#38BDF8]">
-                    {isAr ? "رابط الجلسة والبطاقة الجامعية" : "QR Session & Student Card"}
-                  </div>
-                  <div className="text-sm font-extrabold">#{DEMO_STUDENT.id} — {DEMO_STUDENT.cardStatus}</div>
-                </div>
-                <QrCode className="w-8 h-8 text-[#38BDF8]" />
-              </div>
-            </Link>
           </div>
         </div>
       </div>
