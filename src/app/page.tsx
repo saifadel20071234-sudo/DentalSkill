@@ -14,6 +14,9 @@ function detectRoleFromId(raw: string): Exclude<AuthRole, "guest"> {
   return "student";
 }
 
+// Archived for V2 (enable once backend & database persistence are wired up)
+const ENABLE_DAILY_RESUME = false;
+
 export default function RoleLoginPage() {
   const { locale, loginAs, progress, deviceAttempts } = useApp();
   const isAr = locale === "ar";
@@ -34,13 +37,13 @@ export default function RoleLoginPage() {
         router.push("/doctor");
       } else if (role === "admin") {
         router.push("/admin");
-      } else if (progress.deviceDone || deviceAttempts.length >= 3) {
+      } else if (ENABLE_DAILY_RESUME && (progress.deviceDone || deviceAttempts.length >= 3)) {
         router.push("/student/result");
-      } else if (progress.examDone) {
-        // Day 2 & Day 3 skip MCQ and jump straight to the next practical exam
+      } else if (ENABLE_DAILY_RESUME && progress.examDone) {
+        // V2: Day 2 & Day 3 skip MCQ and jump straight to the next practical exam
         router.push("/device");
       } else {
-        // Day 1 starts with MCQ Exam
+        // Default V1 demo mode: always start fresh from MCQ Exam
         router.push("/student/exam");
       }
     },

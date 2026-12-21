@@ -143,10 +143,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const loginAs = (role: Exclude<AuthRole, "guest">) => {
     setAuthRole(role);
+    // V1 demo mode: start each student login fresh (remove reset when ENABLE_DAILY_RESUME is enabled in V2)
+    if (role === "student") {
+      setProgress(DEFAULT_PROGRESS);
+      setLastExamScore(null);
+      setDeviceScore(null);
+      setDeviceAttempts([]);
+      setDeviceStatus("idle");
+    }
   };
 
   const logout = () => {
     setAuthRole("guest");
+    setProgress(DEFAULT_PROGRESS);
+    setLastExamScore(null);
+    setDeviceScore(null);
+    setDeviceAttempts([]);
+    setDeviceStatus("idle");
+    try {
+      sessionStorage.removeItem("dentalskill_demo_state");
+    } catch {
+      // ignore
+    }
   };
 
   const completeExam = (score: number) => {
