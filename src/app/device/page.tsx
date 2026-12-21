@@ -6,18 +6,15 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   CalendarDays,
   CheckCircle2,
-  CreditCard,
   Lock,
   RotateCcw,
   ScanLine,
-  ShieldCheck,
   XCircle,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StepGuard } from "@/components/StepGuard";
 import { AnimatedBar, AnimatedHeading, CountUpNumber } from "@/components/MotionPrimitives";
 import { DeviceAttemptRecord, useApp } from "@/context/AppContext";
-import { DEMO_STUDENT } from "@/data/mockData";
 
 const PASS_THRESHOLD = 75;
 const RMSE_TOLERANCE_MM = 0.4;
@@ -146,7 +143,6 @@ export default function DeviceSimulatorPage() {
   const [scanning, setScanning] = useState(false);
   const [simOutcome, setSimOutcome] = useState<"pass" | "fail">("pass");
   const [lastShown, setLastShown] = useState<DeviceAttemptRecord | null>(null);
-  const [showCardModal, setShowCardModal] = useState(false);
   const [confirmedStart, setConfirmedStart] = useState(false);
 
   useEffect(() => {
@@ -220,9 +216,6 @@ export default function DeviceSimulatorPage() {
     },
   ];
 
-  const activeRmse = activeResult?.rmseMm ?? null;
-  const rmseOk = activeRmse !== null ? activeRmse <= RMSE_TOLERANCE_MM : null;
-
   return (
     <AppShell>
       <StepGuard allowedRoles={["student", "doctor", "admin"]} requireStep="examDone">
@@ -290,84 +283,16 @@ export default function DeviceSimulatorPage() {
           }}
         >
           {/* Top Studio Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-wide text-[#38BDF8]" dir="ltr">
-                <span className="w-2 h-2 rounded-full bg-[#22D3EE] shadow-[0_0_10px_#22D3EE]" />
-                <span>DENTALSKILL AI • WHEELER&apos;S 3D EVALUATION STUDIO</span>
-              </div>
-              <AnimatedHeading
-                text={isAr ? "تقييم الـ 3 امتحانات العملية (على 3 أيام)" : "3 Practical Exams Studio (Across 3 Days)"}
-                className="text-2xl sm:text-3xl font-extrabold text-white"
-              />
-              <p className="text-xs text-[#94A3B8]">
-                {isAr
-                  ? `فحص رقمي وفق معايير Wheeler's وهامش سماح ±${RMSE_TOLERANCE_MM.toFixed(2)} mm — القرار النهائي بالمتوسط العام (≥ ${PASS_THRESHOLD}%).`
-                  : `3D evaluation based on Wheeler's criteria & ±${RMSE_TOLERANCE_MM.toFixed(2)} mm RMSE tolerance — final decision by average (≥ ${PASS_THRESHOLD}%).`}
-              </p>
+          <div className="relative z-10 space-y-1">
+            <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-wide text-[#38BDF8]" dir="ltr">
+              <span className="w-2 h-2 rounded-full bg-[#22D3EE] shadow-[0_0_10px_#22D3EE]" />
+              <span>DENTALSKILL AI • WHEELER&apos;S 3D EVALUATION STUDIO</span>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="px-3.5 py-2 rounded-xl bg-[#0B192E]/85 border border-[#22D3EE]/35 text-xs font-extrabold tabular-nums">
-                <span className="text-[#94A3B8]">{isAr ? "المتوسط: " : "Avg: "}</span>
-                <span
-                  className={
-                    avgScore === null
-                      ? "text-[#BAE6FD]"
-                      : avgScore >= PASS_THRESHOLD
-                        ? "text-[#34D399]"
-                        : "text-[#F87171]"
-                  }
-                >
-                  {avgScore !== null ? `${avgScore}%` : "—"} / {PASS_THRESHOLD}%
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowCardModal((v) => !v)}
-                className="px-3.5 py-2 rounded-xl bg-[#0B192E]/85 border border-[#1E3A5F] hover:border-[#22D3EE]/60 text-xs font-bold text-[#BAE6FD] inline-flex items-center gap-1.5 cursor-pointer transition backdrop-blur"
-              >
-                <CreditCard className="w-3.5 h-3.5 text-[#22D3EE]" />
-                <span>{isAr ? "بطاقة الطالب" : "Student Card"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="px-3.5 py-2 rounded-xl bg-[#0B192E]/85 border border-[#1E3A5F] hover:border-[#38BDF8]/60 text-xs font-bold text-[#E2E8F0] inline-flex items-center gap-1.5 cursor-pointer transition backdrop-blur"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>{isAr ? "إعادة الضبط" : "Reset"}</span>
-              </button>
-              <Link
-                href="/doctor"
-                className="px-3.5 py-2 rounded-xl bg-[#0B192E]/85 border border-[#1E3A5F] hover:border-[#38BDF8]/60 text-xs font-bold text-[#BAE6FD] transition backdrop-blur"
-              >
-                {isAr ? "لوحة الدكتور ↗" : "Doctor Portal ↗"}
-              </Link>
-            </div>
+            <AnimatedHeading
+              text={isAr ? "تقييم الامتحانات العملية" : "Practical Exams Studio"}
+              className="text-2xl sm:text-3xl font-extrabold text-white"
+            />
           </div>
-
-          {/* Inline Student Card Strip */}
-          {showCardModal && (
-            <div className="relative z-10 p-4 rounded-xl bg-[#0B192E]/90 border border-[#22D3EE]/40 backdrop-blur grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div>
-                <div className="text-[#94A3B8]">{isAr ? "اسم الطالب" : "Student Name"}</div>
-                <div className="font-extrabold text-white mt-0.5">
-                  {isAr ? DEMO_STUDENT.nameAr : DEMO_STUDENT.nameEn}
-                </div>
-              </div>
-              <div>
-                <div className="text-[#94A3B8]">{isAr ? "الرقم الجامعي" : "University ID"}</div>
-                <div className="font-mono font-bold text-[#22D3EE] mt-0.5">{DEMO_STUDENT.id}</div>
-              </div>
-              <div>
-                <div className="text-[#94A3B8]">{isAr ? "الامتحانات المكتملة" : "Completed Exams"}</div>
-                <div className="font-extrabold text-[#34D399] tabular-nums mt-0.5">
-                  {deviceAttempts.length} / 3
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Status Banner */}
           {activeResult && (
@@ -505,21 +430,9 @@ export default function DeviceSimulatorPage() {
                   <path d="M26 24 Q40 31 54 24" stroke="#F59E0B" strokeDasharray="3 2" />
                   <path d="M32 36 Q40 41 48 36" strokeOpacity="0.45" />
                 </svg>
-
-                <div className="absolute bottom-5 z-20 px-3.5 py-1 rounded-full bg-[#06101E]/85 border border-[#22D3EE]/40 text-[11px] font-extrabold text-[#BAE6FD] backdrop-blur">
-                  {scanning
-                    ? isAr ? `جاري فحص ${currentExam.dayLabelAr}...` : `Scanning ${currentExam.dayLabelEn}...`
-                    : isFinished
-                      ? isAr
-                        ? `المتوسط النهائي: ${avgScore}% / ${PASS_THRESHOLD}%`
-                        : `Final Average: ${avgScore}% / ${PASS_THRESHOLD}%`
-                      : isAr
-                        ? `جاهز: ${currentExam.dayLabelAr}`
-                        : `Ready: ${currentExam.dayLabelEn}`}
-                </div>
               </div>
 
-              <div className="text-center space-y-1.5">
+              <div className="text-center space-y-1">
                 <div className="text-xs font-extrabold text-[#38BDF8]" dir="ltr">
                   {isFinished
                     ? "All 3 Practical Exams Evaluated"
@@ -530,27 +443,6 @@ export default function DeviceSimulatorPage() {
                     {isAr ? currentExam.landmarksAr : currentExam.landmarksEn}
                   </div>
                 )}
-                {/* RMSE 3D Surface Deviation Badge */}
-                <div className="flex items-center justify-center gap-2 flex-wrap pt-0.5">
-                  <span
-                    dir="ltr"
-                    className={`px-3 py-1 rounded-full text-[11px] font-extrabold border tabular-nums ${
-                      activeRmse === null
-                        ? "bg-[#0B192E]/80 border-[#1E3A5F] text-[#94A3B8]"
-                        : rmseOk
-                          ? "bg-[#064E3B]/75 border-[#10B981] text-[#34D399]"
-                          : "bg-[#450A0A]/80 border-[#EF4444] text-[#FCA5A5]"
-                    }`}
-                  >
-                    {activeRmse !== null
-                      ? `RMSE: ${activeRmse.toFixed(2)} mm (${rmseOk ? "≤" : ">"} ±${RMSE_TOLERANCE_MM.toFixed(2)} mm)`
-                      : `RMSE Tolerance: ±${RMSE_TOLERANCE_MM.toFixed(2)} mm`}
-                  </span>
-                  <span className="text-[11px] text-[#94A3B8] inline-flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#22D3EE]" />
-                    <span>{isAr ? "تقييم AI استرشادي" : "Advisory AI Score"}</span>
-                  </span>
-                </div>
               </div>
             </div>
 
@@ -589,18 +481,11 @@ export default function DeviceSimulatorPage() {
           {/* Animated Vertical Bar Chart Panel for Evaluation Percentages */}
           <div className="relative z-10 rounded-2xl bg-[#0B192E]/85 backdrop-blur-md border border-[#1E3A5F] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-extrabold text-white">
-                  {isAr
-                    ? "الرسم البياني لنسب التقييم لكل معيار (Bar Chart)"
-                    : "Evaluation Criteria Breakdown (Bar Chart)"}
-                </h2>
-                <p className="text-[11px] text-[#94A3B8]">
-                  {isAr
-                    ? `خط النجاح المرجعي عند ${PASS_THRESHOLD}% لكل معيار — تظهر النسب فور انتهاء الفحص.`
-                    : `Passing reference line at ${PASS_THRESHOLD}% — bars animate after each scan.`}
-                </p>
-              </div>
+              <h2 className="text-sm font-extrabold text-white">
+                {isAr
+                  ? "الرسم البياني لنسب التقييم لكل معيار (Bar Chart)"
+                  : "Evaluation Criteria Breakdown (Bar Chart)"}
+              </h2>
               {activeResult && (
                 <span className="px-3 py-1 rounded-full bg-[#133563] border border-[#22D3EE]/40 text-xs font-extrabold text-[#22D3EE] tabular-nums">
                   {isAr ? `النتيجة: ${activeResult.score}%` : `Overall: ${activeResult.score}%`}
