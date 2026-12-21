@@ -34,6 +34,12 @@
 ---
 
 ## Phase 5–9 (V2 — Deferred Until Doctor Approves V1)
+- [ ] **Doctor-Controlled 3-Day Exam Unlock Workflow (Locked Spec):**
+  1. **Day 1 (First Login):** MCQ Exam → Practical Exam 1 → Grades & GPA Dashboard → `إنهاء` (Logout for next student).
+  2. **Waiting State:** Any login before the Doctor opens Exam 2 routes straight to **Grades & GPA Dashboard**.
+  3. **Doctor Unlocks Exam 2:** Next login skips MCQ & Exam 1 and opens **Practical Exam 2** directly → Grades & GPA Dashboard → `إنهاء`.
+  4. **Waiting State:** Any login before the Doctor opens Exam 3 routes straight to **Grades & GPA Dashboard**.
+  5. **Doctor Unlocks Exam 3:** Next login opens **Practical Exam 3** directly → Final Decision (3-exam average ≥ `75%` = Pass / `< 75%` = Locked) + Grades & GPA Dashboard → `إنهاء`.
 - [ ] PostgreSQL Schema & Connection Pooling (Neon).
 - [ ] Backend APIs + Server-Side RBAC & Auth (`Argon2id`, `HttpOnly` cookies, `MFA`).
 - [ ] Server-Side MCQ Grading & Stage-Gating Engine.
