@@ -191,11 +191,6 @@ export default function DeviceSimulatorPage() {
                   text={isAr ? "تأكيد بدء الامتحان العملي" : "Ready to Start the Practical Exam?"}
                   className="text-2xl sm:text-3xl font-extrabold text-white"
                 />
-                <p className="text-xs sm:text-sm text-[#BAE6FD]/85 max-w-lg mx-auto leading-relaxed">
-                  {isAr
-                    ? "ستبدأ الآن تقييم الـ 3 امتحانات العملية على جهاز الفحص ثلاثي الأبعاد بعد النحت (يوم 1، يوم 2، يوم 3). يتم القرار النهائي بناءً على متوسط النتائج الثلاث (الحد الأدنى 75%)."
-                    : "You are about to begin the 3-day post-carving practical evaluation on the 3D scanner. Final pass/lock status is determined by your 3-exam average (min 75%)."}
-                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
