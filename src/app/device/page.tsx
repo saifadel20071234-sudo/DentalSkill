@@ -224,7 +224,7 @@ export default function DeviceSimulatorPage() {
         {!confirmedStart && authRole === "student" ? (
           <div className="min-h-[calc(100vh-145px)] flex items-center justify-center">
             <div
-              className="w-full max-w-2xl rounded-2xl border border-[#1E3A5F] text-white p-8 sm:p-12 text-center space-y-6 shadow-2xl"
+              className="w-full max-w-2xl rounded-2xl border border-[#1E3A5F] text-white p-6 sm:p-12 text-center space-y-5 sm:space-y-6 shadow-2xl"
               style={{
                 background:
                   "radial-gradient(circle at 50% 0%, rgba(14,165,233,0.28), rgba(7,17,31,0) 62%), linear-gradient(180deg, #091B33 0%, #050E1C 100%)",
@@ -340,21 +340,21 @@ export default function DeviceSimulatorPage() {
           {/* Center Holographic Stage + 4 Scientific Criteria Cards */}
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center my-3 flex-1">
             {/* Start Side Criteria Cards */}
-            <div className="lg:col-span-3 space-y-4 order-2 lg:order-1">
+            <div className="lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 order-2 lg:order-1">
               {criteriaList.slice(0, 2).map((card) => (
                 <div
                   key={card.key}
-                  className="p-5 rounded-2xl bg-[#0B192E]/75 backdrop-blur-md border border-[#1E3A5F] shadow-xl space-y-2.5"
+                  className="p-3.5 sm:p-5 rounded-2xl bg-[#0B192E]/75 backdrop-blur-md border border-[#1E3A5F] shadow-xl space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-white" dir="ltr">
+                      <div className="text-[11px] sm:text-xs font-extrabold text-white truncate" dir="ltr">
                         {card.label}
                       </div>
-                      <div className="text-[11px] text-[#94A3B8]">{card.sub}</div>
+                      <div className="text-[10px] sm:text-[11px] text-[#94A3B8] truncate">{card.sub}</div>
                     </div>
                     <span
-                      className="text-2xl font-extrabold tabular-nums shrink-0"
+                      className="text-xl sm:text-2xl font-extrabold tabular-nums shrink-0"
                       style={{ color: barColor(card.val, card.fallback) }}
                     >
                       {card.val !== null ? <CountUpNumber value={card.val} suffix="%" /> : "—"}
@@ -445,21 +445,21 @@ export default function DeviceSimulatorPage() {
             </div>
 
             {/* End Side Criteria Cards */}
-            <div className="lg:col-span-3 space-y-4 order-3">
+            <div className="lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 order-3">
               {criteriaList.slice(2, 4).map((card) => (
                 <div
                   key={card.key}
-                  className="p-5 rounded-2xl bg-[#0B192E]/75 backdrop-blur-md border border-[#1E3A5F] shadow-xl space-y-2.5"
+                  className="p-3.5 sm:p-5 rounded-2xl bg-[#0B192E]/75 backdrop-blur-md border border-[#1E3A5F] shadow-xl space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-white" dir="ltr">
+                      <div className="text-[11px] sm:text-xs font-extrabold text-white truncate" dir="ltr">
                         {card.label}
                       </div>
-                      <div className="text-[11px] text-[#94A3B8]">{card.sub}</div>
+                      <div className="text-[10px] sm:text-[11px] text-[#94A3B8] truncate">{card.sub}</div>
                     </div>
                     <span
-                      className="text-2xl font-extrabold tabular-nums shrink-0"
+                      className="text-xl sm:text-2xl font-extrabold tabular-nums shrink-0"
                       style={{ color: barColor(card.val, card.fallback) }}
                     >
                       {card.val !== null ? <CountUpNumber value={card.val} suffix="%" /> : "—"}
@@ -491,18 +491,8 @@ export default function DeviceSimulatorPage() {
               )}
             </div>
 
-            <div className="relative pt-5 pb-1">
-              {/* 75% Reference Line */}
-              <div
-                className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[#38BDF8]/55 z-10"
-                style={{ bottom: `calc(28px + 144px * ${PASS_THRESHOLD / 100})` }}
-              >
-                <span className="absolute -top-4 end-1 px-1.5 py-0.5 rounded bg-[#0A192F] text-[10px] font-extrabold text-[#38BDF8] tabular-nums">
-                  {PASS_THRESHOLD}%
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-end">
+            <div className="relative pt-4 pb-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 items-end">
                 {criteriaList.map((c, idx) => {
                   const pct = c.val ?? 0;
                   const fill = barColor(c.val, c.fallback);
@@ -514,7 +504,12 @@ export default function DeviceSimulatorPage() {
                       >
                         {c.val !== null ? <CountUpNumber value={pct} suffix="%" /> : "—"}
                       </span>
-                      <div className="w-full max-w-[92px] h-[144px] rounded-t-xl bg-[#07111F] border border-[#1E3A5F] flex items-end overflow-hidden p-1">
+                      <div className="relative w-full max-w-[92px] h-[112px] sm:h-[144px] rounded-t-xl bg-[#07111F] border border-[#1E3A5F] flex items-end overflow-hidden p-1">
+                        {/* Accurate 75% target line inside every bar */}
+                        <div
+                          className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[#38BDF8]/55 z-10"
+                          style={{ bottom: `${PASS_THRESHOLD}%` }}
+                        />
                         <motion.div
                           initial={reduce ? false : { scaleY: 0 }}
                           animate={{ scaleY: pct / 100 }}

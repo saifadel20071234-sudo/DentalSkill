@@ -68,7 +68,7 @@ export default function StudentResultPage() {
               </p>
             </div>
             <div
-              className={`w-28 h-28 rounded-full border-[6px] bg-[#07111F] flex flex-col items-center justify-center shrink-0 ${
+              className={`w-28 h-28 rounded-full border-[6px] bg-[#07111F] flex flex-col items-center justify-center shrink-0 mx-auto sm:mx-0 ${
                 isLocked ? "border-[#EF4444]" : "border-[#38BDF8]"
               }`}
             >
@@ -153,7 +153,7 @@ export default function StudentResultPage() {
           <div className="flex justify-center pt-2">
             <Link
               href="/student"
-              className="px-7 py-3 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-sm font-extrabold inline-flex items-center gap-2 shadow-sm transition"
+              className="w-full sm:w-auto justify-center px-7 py-3 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-sm font-extrabold inline-flex items-center gap-2 shadow-sm transition"
             >
               <span>{isAr ? "الذهاب إلى لوحة معلومات الطالب" : "Go to Student Dashboard"}</span>
               <ArrowIcon className="w-4 h-4" />

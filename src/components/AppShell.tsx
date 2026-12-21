@@ -213,7 +213,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Body */}
-        <main className="flex-1 px-4 sm:px-6 py-5 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-3 sm:px-6 py-4 sm:py-5 max-w-[1440px] w-full mx-auto">
           <PageReveal key={pathname}>{children}</PageReveal>
         </main>
       </div>
@@ -221,7 +221,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Bottom Dock */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 bg-[#0B2545] border-t border-[#1E3A5F] px-2 py-2 flex items-center justify-around z-30"
+        className="md:hidden fixed bottom-0 inset-x-0 bg-[#0B2545]/95 backdrop-blur border-t border-[#1E3A5F] px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-around z-30"
       >
         {railItems.slice(0, 4).map((item) => {
           const active = pathname === item.href;
