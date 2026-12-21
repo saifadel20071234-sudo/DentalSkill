@@ -142,7 +142,6 @@ export default function DeviceSimulatorPage() {
   const reduce = useReducedMotion();
 
   const [scanning, setScanning] = useState(false);
-  const [simOutcome, setSimOutcome] = useState<"pass" | "fail">("pass");
   const [lastShown, setLastShown] = useState<DeviceAttemptRecord | null>(null);
   const [confirmedStart, setConfirmedStart] = useState(false);
 
@@ -172,7 +171,7 @@ export default function DeviceSimulatorPage() {
     if (scanning || isFinished) return;
     setScanning(true);
     window.setTimeout(() => {
-      const record = buildSimulatedExam(currentExam, simOutcome);
+      const record = buildSimulatedExam(currentExam, "pass");
       recordDeviceAttempt(record);
       setLastShown(record);
       setScanning(false);
@@ -182,7 +181,6 @@ export default function DeviceSimulatorPage() {
   const handleReset = () => {
     resetDeviceAttempts();
     setLastShown(null);
-    setSimOutcome("pass");
   };
 
   const criteriaList = [
@@ -580,31 +578,8 @@ export default function DeviceSimulatorPage() {
               })}
             </div>
 
-            {/* Demo Outcome Selector + Main Action */}
+            {/* Main Action */}
             <div className="flex flex-wrap items-center gap-2.5">
-              {!isFinished && (
-                <div className="inline-flex items-center rounded-xl bg-[#07111F] border border-[#1E3A5F] p-1 text-[11px] font-bold">
-                  <button
-                    type="button"
-                    onClick={() => setSimOutcome("fail")}
-                    className={`px-2.5 py-1.5 rounded-lg cursor-pointer transition ${
-                      simOutcome === "fail" ? "bg-[#7F1D1D] text-white" : "text-[#94A3B8] hover:text-white"
-                    }`}
-                  >
-                    {isAr ? "نتيجة أقل من 75%" : "Score < 75%"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSimOutcome("pass")}
-                    className={`px-2.5 py-1.5 rounded-lg cursor-pointer transition ${
-                      simOutcome === "pass" ? "bg-[#065F46] text-white" : "text-[#94A3B8] hover:text-white"
-                    }`}
-                  >
-                    {isAr ? "نتيجة أعلى من 75%" : "Score ≥ 75%"}
-                  </button>
-                </div>
-              )}
-
               {!isFinished ? (
                 <button
                   type="button"
