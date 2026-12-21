@@ -15,7 +15,7 @@ function detectRoleFromId(raw: string): Exclude<AuthRole, "guest"> {
 }
 
 export default function RoleLoginPage() {
-  const { locale, loginAs } = useApp();
+  const { locale, loginAs, progress, deviceAttempts } = useApp();
   const isAr = locale === "ar";
   const router = useRouter();
 
@@ -34,11 +34,17 @@ export default function RoleLoginPage() {
         router.push("/doctor");
       } else if (role === "admin") {
         router.push("/admin");
+      } else if (progress.deviceDone || deviceAttempts.length >= 3) {
+        router.push("/student/result");
+      } else if (progress.examDone) {
+        // Day 2 & Day 3 skip MCQ and jump straight to the next practical exam
+        router.push("/device");
       } else {
+        // Day 1 starts with MCQ Exam
         router.push("/student/exam");
       }
     },
-    [loginAs, router]
+    [loginAs, router, progress.examDone, progress.deviceDone, deviceAttempts.length]
   );
 
   const handleLogin = (e: React.FormEvent) => {

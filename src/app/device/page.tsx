@@ -125,11 +125,12 @@ export default function DeviceSimulatorPage() {
   const [confirmedStart, setConfirmedStart] = useState(false);
 
   useEffect(() => {
-    if (deviceAttempts.length > 0) {
+    // Only auto-skip confirmation when the student has already finished all 3 exams
+    if (deviceAttempts.length >= 3) {
       setConfirmedStart(true);
-      if (!lastShown) {
-        setLastShown(deviceAttempts[deviceAttempts.length - 1]);
-      }
+    }
+    if (deviceAttempts.length > 0 && !lastShown) {
+      setLastShown(deviceAttempts[deviceAttempts.length - 1]);
     }
   }, [deviceAttempts, lastShown]);
 
@@ -185,39 +186,43 @@ export default function DeviceSimulatorPage() {
 
               <div className="space-y-2">
                 <div className="text-xs font-extrabold text-[#38BDF8] tracking-wide" dir="ltr">
-                  Dental Skill AI • Practical Device Exam
+                  Dental Skill AI • {currentExam.dayLabelEn}
                 </div>
                 <AnimatedHeading
-                  text={isAr ? "تأكيد بدء الامتحان العملي" : "Ready to Start the Practical Exam?"}
+                  text={isAr ? "تأكيد بدء الامتحان العملي" : "Confirm Practical Exam"}
                   className="text-2xl sm:text-3xl font-extrabold text-white"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                {PRACTICAL_EXAMS.map((ex) => (
-                  <div
-                    key={ex.attempt}
-                    className="rounded-xl bg-[#0B192E]/85 border border-[#1E3A5F] p-3.5 space-y-1"
-                  >
-                    <div className="font-extrabold text-[#38BDF8]">
-                      {isAr ? ex.dayLabelAr : ex.dayLabelEn}
-                    </div>
-                    <div className="text-[11px] text-[#CBD5E1]" dir="ltr">
-                      {ex.toothName}
-                    </div>
-                  </div>
-                ))}
+              {/* Show ONLY the current open exam */}
+              <div className="max-w-sm mx-auto rounded-xl bg-[#0B192E]/90 border border-[#22D3EE]/45 p-5 space-y-1.5">
+                <div className="text-sm font-extrabold text-[#38BDF8]">
+                  {isAr ? currentExam.dayLabelAr : currentExam.dayLabelEn}
+                </div>
+                <div className="text-base font-extrabold text-white" dir="ltr">
+                  {currentExam.toothName}
+                </div>
+                <div className="text-xs text-[#94A3B8]">
+                  {isAr ? currentExam.toothAr : "Post-Carving 3D Evaluation"}
+                </div>
               </div>
 
-              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setConfirmedStart(true)}
-                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#0EA5E9] hover:from-[#38BDF8] hover:to-[#0284C7] text-[#061325] text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(14,165,233,0.35)] cursor-pointer transition"
-                >
-                  <ScanLine className="w-4 h-4" />
-                  <span>{isAr ? "تأكيد وبدء امتحان الجهاز" : "Confirm & Start Practical Exam"}</span>
-                </button>
+              <div className="space-y-3 pt-1">
+                <p className="text-xs sm:text-sm font-semibold text-[#BAE6FD]">
+                  {isAr
+                    ? "تأكد من وضع السن في المكان المناسب داخل الجهاز قبل البدء"
+                    : "Make sure the carved tooth is placed in the designated slot before scanning"}
+                </p>
+                <div className="flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmedStart(true)}
+                    className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#0EA5E9] hover:from-[#38BDF8] hover:to-[#0284C7] text-[#061325] text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(14,165,233,0.35)] cursor-pointer transition"
+                  >
+                    <ScanLine className="w-4 h-4" />
+                    <span>{isAr ? "تأكيد الفحص" : "Confirm Scan"}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
