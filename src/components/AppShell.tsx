@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { BrandLogo } from "./BrandLogo";
+import { PageReveal } from "./MotionPrimitives";
 
 interface RailItem {
   href: string;
@@ -219,7 +220,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Body */}
-        <main className="flex-1 px-4 sm:px-6 py-5 max-w-[1440px] w-full mx-auto">{children}</main>
+        <main className="flex-1 px-4 sm:px-6 py-5 max-w-[1440px] w-full mx-auto">
+          <PageReveal key={pathname}>{children}</PageReveal>
+        </main>
       </div>
 
       {/* Mobile Bottom Dock */}
