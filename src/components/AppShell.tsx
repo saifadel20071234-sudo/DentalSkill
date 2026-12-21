@@ -117,12 +117,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const railItems = authRole === "doctor" ? doctorRail : authRole === "admin" ? adminRail : studentRail;
   const initials = authRole === "doctor" ? "DR" : authRole === "admin" ? "AD" : "ST";
-  const roleLabel =
-    authRole === "doctor"
-      ? isAr ? "حساب الدكتور" : "Doctor Portal"
-      : authRole === "admin"
-        ? isAr ? "حساب الأدمن" : "Admin Portal"
-        : isAr ? "حساب الطالب" : "Student Portal";
 
   return (
     <div className="min-h-screen flex bg-[#EEF6FC] text-[#0B2545]">
@@ -194,7 +188,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <div className="text-sm font-extrabold text-[#0B2545]" dir="ltr">
                   Dental Skill <span className="text-[#0EA5E9]">AI</span>
                 </div>
-                <div className="text-[11px] font-bold text-[#0369A1]">{roleLabel}</div>
               </div>
             </div>
 
