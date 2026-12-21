@@ -41,25 +41,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.push("/");
   };
 
-  // Minimal chrome on Login screen when guest
+  // Clean full-screen minimal chrome on Login screen when guest
   if (authRole === "guest" && (pathname === "/" || pathname === "/login")) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#EEF6FC] text-[#0B2545]">
-        <header className="sticky top-0 z-20 bg-[#0B2545] text-white border-b border-[#1E3A5F]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <BrandLogo dark />
-            <button
-              type="button"
-              onClick={toggleLocale}
-              className="px-3 py-1.5 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition cursor-pointer"
-            >
-              <Globe className="w-3.5 h-3.5 text-[#38BDF8]" />
-              <span>{t.switchLang}</span>
-            </button>
-          </div>
-        </header>
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex items-center">
-          <div className="w-full">{children}</div>
+      <div className="min-h-screen relative flex flex-col bg-[#EEF6FC] text-[#0B2545] overflow-hidden">
+        <button
+          type="button"
+          onClick={toggleLocale}
+          className="fixed top-4 end-4 z-30 px-3 py-1.5 rounded-full border border-[#BAE6FD] bg-white/80 hover:bg-white backdrop-blur text-[#0B2545] text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+        >
+          <Globe className="w-3.5 h-3.5 text-[#0EA5E9]" />
+          <span>{t.switchLang}</span>
+        </button>
+        <main className="flex-1 w-full flex items-center justify-center px-4 py-10 relative z-10">
+          {children}
         </main>
       </div>
     );

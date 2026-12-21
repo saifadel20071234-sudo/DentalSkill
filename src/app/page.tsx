@@ -2,209 +2,208 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  GraduationCap,
-  KeyRound,
-  Lock,
-  ShieldCheck,
-  Stethoscope,
-  User,
-} from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { BrandLogo } from "@/components/BrandLogo";
 import { AuthRole, useApp } from "@/context/AppContext";
+
+function detectRoleFromId(raw: string): Exclude<AuthRole, "guest"> {
+  const id = raw.trim().toUpperCase();
+  if (id.startsWith("ADM")) return "admin";
+  if (id.startsWith("DR")) return "doctor";
+  return "student";
+}
 
 export default function RoleLoginPage() {
   const { locale, loginAs } = useApp();
   const isAr = locale === "ar";
-  const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
   const router = useRouter();
-  const [selectedRole, setSelectedRole] = useState<Exclude<AuthRole, "guest">>("student");
-  const [identifier, setIdentifier] = useState("2024189");
-  const [password, setPassword] = useState("••••••••");
 
-  const roles: {
-    id: Exclude<AuthRole, "guest">;
-    title: string;
-    subtitle: string;
-    defaultId: string;
-    icon: React.ReactNode;
-  }[] = [
-    {
-      id: "student",
-      title: isAr ? "طالب (Student)" : "Student",
-      subtitle: isAr ? "الدخول ← الامتحان ← لوحة الطالب ← الجهاز ← النتيجة" : "Login → Exam → Student → Device → Result",
-      defaultId: "2024189",
-      icon: <User className="w-5 h-5" />,
-    },
-    {
-      id: "doctor",
-      title: isAr ? "دكتور (Doctor)" : "Doctor / Instructor",
-      subtitle: isAr ? "مراجعة النحت، اعتماد الدرجات، وبنك الأسئلة" : "Carving review, approvals & question bank",
-      defaultId: "DR-1042",
-      icon: <Stethoscope className="w-5 h-5" />,
-    },
-    {
-      id: "admin",
-      title: isAr ? "أدمن (Admin)" : "Admin",
-      subtitle: isAr ? "إدارة الامتحانات، الصلاحيات، وسجلات التدقيق" : "Exam control, access rules & audit logs",
-      defaultId: "ADM-01",
-      icon: <ShieldCheck className="w-5 h-5" />,
-    },
-  ];
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    loginAs(selectedRole);
-    if (selectedRole === "student") {
-      router.push("/student/exam");
-    } else if (selectedRole === "doctor") {
-      router.push("/doctor");
-    } else {
-      router.push("/admin");
+    const cleanId = identifier.trim();
+    if (!cleanId || !password.trim()) {
+      setError(
+        isAr
+          ? "أدخل اسم المستخدم / الـ ID وكلمة المرور"
+          : "Please enter your ID / username and password"
+      );
+      return;
     }
+
+    setError("");
+    setSubmitting(true);
+    const role = detectRoleFromId(cleanId);
+
+    window.setTimeout(() => {
+      loginAs(role);
+      if (role === "doctor") {
+        router.push("/doctor");
+      } else if (role === "admin") {
+        router.push("/admin");
+      } else {
+        router.push("/student/exam");
+      }
+    }, 450);
+  };
+
+  const quickFill = (demoId: string) => {
+    setIdentifier(demoId);
+    setPassword("123456");
+    setError("");
   };
 
   return (
     <AppShell>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Brand Panel */}
-        <div className="order-2 lg:order-1 lg:col-span-5 rounded-xl bg-[#0B2545] text-white p-6 sm:p-8 flex flex-col justify-between border border-[#1E3A5F]">
-          <div className="space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#133563] border border-[#38BDF8]/40 text-[#38BDF8] text-xs font-bold">
-              <GraduationCap className="w-4 h-4" />
-              <span>{isAr ? "كلية طب الأسنان" : "Faculty of Dentistry"}</span>
-            </div>
-            <BrandLogo dark />
-            <h1 className="text-2xl font-extrabold leading-snug">
-              {isAr ? "سجّل دخولك لبدء المسار المخصص لك" : "Sign in to access your role-based portal"}
-            </h1>
-            <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
-              {isAr
-                ? "تم تفعيل نظام الخطوات المتسلسل للطالب: لا يمكن فتح لوحة الطالب أو الجهاز أو النتيجة قبل إتمام الخطوة السابقة."
-                : "Strict step-gating is active for students: Student Dashboard, Device, and Result unlock only after completing each prior step."}
-            </p>
-          </div>
+      {/* Subtle animated ambient background auras */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden -z-0">
+        <div
+          className="login-aura absolute -top-24 -start-24 w-96 h-96 rounded-full blur-3xl"
+          style={{ background: "rgba(56, 189, 248, 0.28)" }}
+        />
+        <div
+          className="login-aura absolute -bottom-28 -end-20 w-[26rem] h-[26rem] rounded-full blur-3xl"
+          style={{ background: "rgba(11, 37, 69, 0.14)", animationDelay: "1.8s" }}
+        />
+      </div>
 
-          <div className="mt-8 pt-5 border-t border-[#1E3A5F] space-y-2.5 text-xs text-[#BAE6FD]">
-            <div className="font-bold text-white">{isAr ? "مسار الطالب الإلزامي (5 خطوات):" : "Student Sequential Flow (5 Steps):"}</div>
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-              {[
-                isAr ? "1. الدخول" : "1. Login",
-                isAr ? "2. الامتحان" : "2. Exam",
-                isAr ? "3. الطالب" : "3. Student",
-                isAr ? "4. الجهاز" : "4. Device",
-                isAr ? "5. النتيجة" : "5. Result",
-              ].map((lbl) => (
-                <span key={lbl} className="px-2 py-0.5 rounded bg-[#133563] border border-[#1E3A5F]">
-                  {lbl}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Role Selector & Form */}
-        <div className="order-1 lg:order-2 lg:col-span-7 bg-white border border-[#BAE6FD] rounded-xl p-5 sm:p-8 space-y-6">
-          <div>
-            <h2 className="text-xl font-extrabold text-[#0B2545]">
-              {isAr ? "اختر نوع الحساب وسجّل الدخول" : "Choose Your Role & Sign In"}
-            </h2>
-            <p className="text-xs text-[#475569] mt-1">
-              {isAr
-                ? "لو اخترت طالب هتبدأ خطوات الطالب بالترتيب. لو اخترت دكتور أو أدمن هتفتح لوحاتهم مباشرة."
-                : "Student starts the sequential 5-step flow. Doctor and Admin open their dedicated portals directly."}
-            </p>
-          </div>
-
-          {/* 3 Role Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {roles.map((r) => {
-              const active = selectedRole === r.id;
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedRole(r.id);
-                    setIdentifier(r.defaultId);
-                  }}
-                  className={`text-start p-4 rounded-lg border-2 transition space-y-2 cursor-pointer ${
-                    active
-                      ? "border-[#0EA5E9] bg-[#E0F2FE]/60 text-[#0B2545]"
-                      : "border-[#BAE6FD] bg-white hover:border-[#38BDF8] text-[#0B2545]"
-                  }`}
-                >
-                  <div
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-                      active ? "bg-[#0EA5E9] text-white" : "bg-[#EEF6FC] text-[#0B2545]"
-                    }`}
-                  >
-                    {r.icon}
-                  </div>
-                  <div className="text-sm font-extrabold">{r.title}</div>
-                  <div className="text-[11px] text-[#475569] leading-snug">{r.subtitle}</div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Form */}
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-[#0EA5E9]" />
-                  <span>{isAr ? "رقم الحساب / الجامعي" : "Account / University ID"}</span>
-                </label>
-                <input
-                  type="text"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  dir="ltr"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#BAE6FD] bg-[#EEF6FC]/40 text-sm text-[#0B2545] focus:border-[#0EA5E9] focus:bg-white outline-none transition"
+      {/* Centered ultra-clean login card */}
+      <div className="relative z-10 w-full max-w-[400px] mx-auto">
+        <div className="bg-white/90 backdrop-blur-xl border border-[#BAE6FD]/90 rounded-2xl p-7 sm:p-9 shadow-[0_20px_60px_rgba(11,37,69,0.10)] space-y-7 login-fade-up">
+          {/* Animated Logo above title */}
+          <div className="flex flex-col items-center text-center space-y-4">
+            <div className="login-float w-16 h-16 rounded-2xl bg-[#0B2545] border border-[#38BDF8]/40 shadow-[0_12px_28px_rgba(11,37,69,0.28)] flex items-center justify-center">
+              <svg viewBox="0 0 64 64" className="w-11 h-11 fill-none">
+                <path
+                  d="M19 18 C19 11, 30 11, 32 16 C34 11, 45 11, 45 18 C48 28, 43 40, 40 50 C36 50, 34 38, 32 38 C30 38, 28 50, 24 50 C21 40, 16 28, 19 18 Z"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.2"
+                  strokeLinejoin="round"
                 />
-              </div>
+                <ellipse
+                  cx="32"
+                  cy="30"
+                  rx="23"
+                  ry="8"
+                  stroke="#38BDF8"
+                  strokeWidth="2.8"
+                  className="login-orbit"
+                />
+              </svg>
+            </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-[#0EA5E9]" />
-                  <span>{isAr ? "كلمة المرور" : "Password"}</span>
-                </label>
+            <div className="space-y-1 login-fade-up" style={{ animationDelay: "80ms" }}>
+              <h1 className="text-2xl font-extrabold text-[#0B2545] tracking-tight">
+                {isAr ? "تسجيل الدخول" : "Sign In"}
+              </h1>
+              <div className="text-xs font-bold text-[#0EA5E9]" dir="ltr">
+                Dental Skill AI
+              </div>
+            </div>
+          </div>
+
+          {/* Minimal Form: ID + Password only */}
+          <form onSubmit={handleLogin} className="space-y-4 login-fade-up" style={{ animationDelay: "150ms" }}>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="login-id"
+                className="block text-xs font-bold text-[#0B2545]"
+              >
+                {isAr ? "اسم المستخدم / ID" : "Username / ID"}
+              </label>
+              <input
+                id="login-id"
+                type="text"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder={isAr ? "مثال: 2024189" : "e.g. 2024189"}
+                autoComplete="username"
+                dir="ltr"
+                className="w-full px-4 py-3 rounded-xl border border-[#BAE6FD] bg-[#F8FBFE] text-sm text-[#0B2545] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#0EA5E9] focus:ring-4 focus:ring-[#38BDF8]/15 outline-none transition"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-bold text-[#0B2545]"
+              >
+                {isAr ? "كلمة السر" : "Password"}
+              </label>
+              <div className="relative">
                 <input
-                  type="password"
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
                   dir="ltr"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#BAE6FD] bg-[#EEF6FC]/40 text-sm text-[#0B2545] focus:border-[#0EA5E9] focus:bg-white outline-none transition"
+                  className="w-full px-4 py-3 pe-11 rounded-xl border border-[#BAE6FD] bg-[#F8FBFE] text-sm text-[#0B2545] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#0EA5E9] focus:ring-4 focus:ring-[#38BDF8]/15 outline-none transition"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? (isAr ? "إخفاء كلمة السر" : "Hide password") : (isAr ? "إظهار كلمة السر" : "Show password")}
+                  className="absolute inset-y-0 end-3 flex items-center text-[#64748B] hover:text-[#0EA5E9] transition cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
+
+            {error && (
+              <div className="text-[11px] font-bold text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2 text-center">
+                {error}
+              </div>
+            )}
 
             <button
               type="submit"
-              className="w-full py-3 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 transition cursor-pointer"
+              disabled={submitting}
+              className="w-full py-3.5 rounded-xl bg-[#0B2545] hover:bg-[#0EA5E9] disabled:opacity-75 text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(11,37,69,0.2)] hover:shadow-[0_10px_24px_rgba(14,165,233,0.3)] active:scale-[0.99] transition-all duration-200 cursor-pointer"
             >
-              <span>
-                {selectedRole === "student"
-                  ? isAr ? "دخول الطالب والانتقال إلى الامتحان (الخطوة 2)" : "Sign In as Student → Go to Exam (Step 2)"
-                  : selectedRole === "doctor"
-                    ? isAr ? "دخول إلى لوحة الدكتور" : "Enter Doctor Portal"
-                    : isAr ? "دخول إلى لوحة الأدمن" : "Enter Admin Portal"}
-              </span>
-              <ArrowIcon className="w-4 h-4" />
+              {submitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>{isAr ? "جاري الدخول..." : "Signing in..."}</span>
+                </>
+              ) : (
+                <span>{isAr ? "تسجيل الدخول" : "Sign In"}</span>
+              )}
             </button>
           </form>
 
-          <div className="flex items-center gap-2 text-[11px] text-[#475569] pt-2 border-t border-[#E0F2FE]">
-            <Lock className="w-3.5 h-3.5 text-[#0EA5E9]" />
-            <span>
-              {isAr
-                ? "نسخة V1 تفاعلية للعرض (لا تحتاج كلمة مرور حقيقية الآن — يتم ربطها بقاعدة البيانات في V2)."
-                : "Interactive V1 Demo (no real password required yet — real backend auth arrives in V2)."}
-            </span>
+          {/* Ultra-subtle demo IDs autofill strip */}
+          <div className="pt-4 border-t border-[#E0F2FE] flex items-center justify-center gap-2 text-[11px] text-[#64748B] login-fade-up" style={{ animationDelay: "220ms" }}>
+            <button
+              type="button"
+              onClick={() => quickFill("2024189")}
+              className="hover:text-[#0EA5E9] font-semibold transition cursor-pointer"
+            >
+              {isAr ? "طالب" : "Student"}
+            </button>
+            <span className="text-[#BAE6FD]">•</span>
+            <button
+              type="button"
+              onClick={() => quickFill("DR-1042")}
+              className="hover:text-[#0EA5E9] font-semibold transition cursor-pointer"
+            >
+              {isAr ? "دكتور" : "Doctor"}
+            </button>
+            <span className="text-[#BAE6FD]">•</span>
+            <button
+              type="button"
+              onClick={() => quickFill("ADM-01")}
+              className="hover:text-[#0EA5E9] font-semibold transition cursor-pointer"
+            >
+              {isAr ? "أدمن" : "Admin"}
+            </button>
           </div>
         </div>
       </div>
