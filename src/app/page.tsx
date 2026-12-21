@@ -75,26 +75,20 @@ export default function RoleLoginPage() {
       {/* Centered ultra-clean login card */}
       <div className="relative z-10 w-full max-w-[400px] mx-auto">
         <div className="bg-white/90 backdrop-blur-xl border border-[#BAE6FD]/90 rounded-2xl p-7 sm:p-9 shadow-[0_20px_60px_rgba(11,37,69,0.10)] space-y-7 login-fade-up">
-          {/* Animated Logo above title */}
+          {/* Official Animated Logo above title */}
           <div className="flex flex-col items-center text-center space-y-4">
-            <div className="login-float w-16 h-16 rounded-2xl bg-[#0B2545] border border-[#38BDF8]/40 shadow-[0_12px_28px_rgba(11,37,69,0.28)] flex items-center justify-center">
-              <svg viewBox="0 0 64 64" className="w-11 h-11 fill-none">
-                <path
-                  d="M19 18 C19 11, 30 11, 32 16 C34 11, 45 11, 45 18 C48 28, 43 40, 40 50 C36 50, 34 38, 32 38 C30 38, 28 50, 24 50 C21 40, 16 28, 19 18 Z"
-                  stroke="#FFFFFF"
-                  strokeWidth="3.2"
-                  strokeLinejoin="round"
+            <div className="login-float relative">
+              <div
+                className="absolute -inset-2 rounded-full blur-xl opacity-50 pointer-events-none"
+                style={{ background: "radial-gradient(circle, #38BDF8 0%, transparent 72%)" }}
+              />
+              <div className="relative w-28 h-28 rounded-full overflow-hidden bg-white border-2 border-[#38BDF8]/60 shadow-[0_14px_34px_rgba(11,37,69,0.22)]">
+                <img
+                  src="/dentalskill-logo.jpg"
+                  alt="Dental Skill AI"
+                  className="w-full h-full object-cover"
                 />
-                <ellipse
-                  cx="32"
-                  cy="30"
-                  rx="23"
-                  ry="8"
-                  stroke="#38BDF8"
-                  strokeWidth="2.8"
-                  className="login-orbit"
-                />
-              </svg>
+              </div>
             </div>
 
             <div className="space-y-1 login-fade-up" style={{ animationDelay: "80ms" }}>

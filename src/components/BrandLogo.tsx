@@ -4,14 +4,15 @@ export function BrandLogo({ dark = true, showText = true }: { dark?: boolean; sh
   return (
     <div className="flex items-center gap-2.5 select-none">
       <div
-        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
-          dark ? "bg-[#133563] border-[#38BDF8]/30 text-white" : "bg-[#0B2545] border-[#0B2545] text-white"
+        className={`w-10 h-10 rounded-full overflow-hidden shrink-0 border-2 shadow-sm bg-white ${
+          dark ? "border-[#38BDF8]/60" : "border-[#0EA5E9]/40"
         }`}
       >
-        <svg viewBox="0 0 36 36" className="w-6 h-6 fill-none" stroke="currentColor" strokeWidth="2.1">
-          <path d="M11 10 C11 6, 17 6, 18 9 C19 6, 25 6, 25 10 C27 16, 24 23, 22 29 C20 29, 19 22, 18 22 C17 22, 16 29, 14 29 C12 23, 9 16, 11 10 Z" />
-          <ellipse cx="18" cy="17" rx="13" ry="4.5" transform="rotate(-18 18 17)" stroke="#38BDF8" strokeWidth="1.9" />
-        </svg>
+        <img
+          src="/dentalskill-logo.jpg"
+          alt="Dental Skill AI Logo"
+          className="w-full h-full object-cover"
+        />
       </div>
       {showText && (
         <div className="leading-tight" dir="ltr">
@@ -19,7 +20,7 @@ export function BrandLogo({ dark = true, showText = true }: { dark?: boolean; sh
             Dental Skill <span className="text-[#38BDF8]">AI</span>
           </div>
           <div className={`text-[10px] font-medium ${dark ? "text-[#BAE6FD]/80" : "text-[#475569]"}`}>
-            Train • Evaluate • Excel
+            Train • Evaluate • Improve
           </div>
         </div>
       )}
