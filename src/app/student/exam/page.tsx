@@ -13,6 +13,7 @@ export default function McqExamPage() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [showReview, setShowReview] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(300);
 
   const isAlreadyDone = submitted || progress.examDone;
@@ -115,7 +116,14 @@ export default function McqExamPage() {
                     ? `You answered ${correctCount} out of ${questions.length} questions correctly.`
                     : "Your exam has already been submitted."}
                 </p>
-                <div className="flex items-center justify-center pt-2">
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowReview((prev) => !prev)}
+                    className="px-5 py-2.5 rounded-lg border border-[#BAE6FD] bg-white hover:bg-[#E0F2FE] text-[#0B2545] text-xs font-extrabold transition cursor-pointer"
+                  >
+                    {showReview ? "Hide Exam" : "View Exam"}
+                  </button>
                   <Link
                     href="/student"
                     className="px-6 py-2.5 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-extrabold transition shadow-sm"
@@ -125,32 +133,34 @@ export default function McqExamPage() {
                 </div>
               </MotionCard>
 
-              {/* Answers Review */}
-              <StaggerGrid className="space-y-3">
-                {questions.map((q, idx) => {
-                  const picked = answers[q.id];
-                  const ok = submitted ? picked === q.correctIndex : null;
-                  return (
-                    <MotionCard key={q.id} hoverLift={false} className="bg-white border border-[#BAE6FD] rounded-xl p-4 space-y-2 text-xs">
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="font-bold text-[#0B2545]">
-                          {idx + 1}. {q.questionEn}
-                        </span>
-                        {ok === true && <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />}
-                        {ok === false && <XCircle className="w-4 h-4 text-[#DC2626] shrink-0" />}
-                      </div>
-                      <div className="text-[#475569]">
-                        <strong className="text-[#059669]">Correct Answer:</strong>{" "}
-                        {q.options[q.correctIndex]}
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-[#EEF6FC] text-[#0B2545]">
-                        {q.explanationEn}
-                        <span className="block text-[10px] text-[#475569] mt-1">Source: {q.source}</span>
-                      </div>
-                    </MotionCard>
-                  );
-                })}
-              </StaggerGrid>
+              {/* Toggleable Answers Review */}
+              {showReview && (
+                <StaggerGrid className="space-y-3">
+                  {questions.map((q, idx) => {
+                    const picked = answers[q.id];
+                    const ok = submitted ? picked === q.correctIndex : null;
+                    return (
+                      <MotionCard key={q.id} hoverLift={false} className="bg-white border border-[#BAE6FD] rounded-xl p-4 space-y-2 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-bold text-[#0B2545]">
+                            {idx + 1}. {q.questionEn}
+                          </span>
+                          {ok === true && <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />}
+                          {ok === false && <XCircle className="w-4 h-4 text-[#DC2626] shrink-0" />}
+                        </div>
+                        <div className="text-[#475569]">
+                          <strong className="text-[#059669]">Correct Answer:</strong>{" "}
+                          {q.options[q.correctIndex]}
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-[#EEF6FC] text-[#0B2545]">
+                          {q.explanationEn}
+                          <span className="block text-[10px] text-[#475569] mt-1">Source: {q.source}</span>
+                        </div>
+                      </MotionCard>
+                    );
+                  })}
+                </StaggerGrid>
+              )}
             </div>
           ) : (
             /* Active Question Card */
