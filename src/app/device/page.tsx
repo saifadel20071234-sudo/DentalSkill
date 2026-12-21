@@ -413,23 +413,19 @@ export default function DeviceSimulatorPage() {
                   }}
                 />
 
-                <svg
-                  viewBox="0 0 80 80"
-                  className={`relative z-10 w-36 h-36 sm:w-48 sm:h-48 fill-none transition-transform duration-500 ${
+                <img
+                  src="/holo-tooth.jpg"
+                  alt="3D Holographic Tooth Scan"
+                  className={`relative z-10 w-56 h-56 sm:w-64 sm:h-64 object-contain mix-blend-screen select-none pointer-events-none transition-all duration-500 ${
                     scanning
-                      ? "stroke-[#22D3EE] scale-105 drop-shadow-[0_0_26px_rgba(34,211,238,0.75)]"
+                      ? "scale-105 brightness-125 drop-shadow-[0_0_28px_rgba(34,211,238,0.85)]"
                       : isFinished && deviceStatus === "passed"
-                        ? "stroke-[#34D399] drop-shadow-[0_0_22px_rgba(52,211,153,0.55)]"
+                        ? "hue-rotate-[-35deg] saturate-150 drop-shadow-[0_0_24px_rgba(52,211,153,0.65)]"
                         : isFinished && deviceStatus === "locked"
-                          ? "stroke-[#F87171] opacity-80"
-                          : "stroke-[#38BDF8] drop-shadow-[0_0_22px_rgba(56,189,248,0.5)]"
+                          ? "hue-rotate-[150deg] saturate-150 opacity-85"
+                          : "drop-shadow-[0_0_22px_rgba(56,189,248,0.55)]"
                   }`}
-                  strokeWidth="1.9"
-                >
-                  <path d="M22 20 C22 10, 38 10, 40 18 C42 10, 58 10, 58 20 C62 34, 56 48, 52 66 C48 66, 44 48, 40 48 C36 48, 32 66, 28 66 C24 48, 18 34, 22 20 Z" />
-                  <path d="M26 24 Q40 31 54 24" stroke="#F59E0B" strokeDasharray="3 2" />
-                  <path d="M32 36 Q40 41 48 36" strokeOpacity="0.45" />
-                </svg>
+                />
               </div>
 
               <div className="text-center space-y-1">
