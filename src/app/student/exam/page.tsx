@@ -2,37 +2,40 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Clock, RotateCcw, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StepGuard } from "@/components/StepGuard";
-import { AnimatedHeading } from "@/components/MotionPrimitives";
+import { AnimatedHeading, CountUpNumber, MotionCard, StaggerGrid } from "@/components/MotionPrimitives";
 import { useApp } from "@/context/AppContext";
 
 export default function McqExamPage() {
-  const { questions, completeExam } = useApp();
+  const { questions, completeExam, progress, lastExamScore } = useApp();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(300);
 
+  const isAlreadyDone = submitted || progress.examDone;
+
   useEffect(() => {
-    if (submitted) return;
+    if (isAlreadyDone) return;
     const timer = setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
-  }, [submitted]);
+  }, [isAlreadyDone]);
 
   const currentQ = questions[currentIdx];
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const secs = String(secondsLeft % 60).padStart(2, "0");
 
   const selectOption = (optIdx: number) => {
-    if (submitted) return;
+    if (isAlreadyDone) return;
     setAnswers((prev) => ({ ...prev, [currentQ.id]: optIdx }));
   };
 
   const handleFinish = () => {
+    if (isAlreadyDone) return;
     let correct = 0;
     questions.forEach((q) => {
       if (answers[q.id] === q.correctIndex) correct += 1;
@@ -42,18 +45,14 @@ export default function McqExamPage() {
     setSubmitted(true);
   };
 
-  const resetExam = () => {
-    setAnswers({});
-    setCurrentIdx(0);
-    setSubmitted(false);
-    setSecondsLeft(300);
-  };
-
   const correctCount = questions.reduce(
     (acc, q) => acc + (answers[q.id] === q.correctIndex ? 1 : 0),
     0
   );
-  const scorePct = Math.round((correctCount / questions.length) * 100);
+  const scorePct = submitted
+    ? Math.round((correctCount / questions.length) * 100)
+    : (lastExamScore ?? 0);
+  const passed = scorePct >= 60;
 
   return (
     <AppShell>
@@ -78,55 +77,67 @@ export default function McqExamPage() {
           </div>
 
           {/* Result Summary View */}
-          {submitted ? (
+          {isAlreadyDone ? (
             <div className="space-y-4">
-              <div className="bg-white border border-[#BAE6FD] rounded-xl p-6 text-center space-y-3">
-                <div className="w-24 h-24 rounded-full border-4 border-[#0EA5E9] mx-auto flex flex-col items-center justify-center bg-[#EEF6FC]">
-                  <span className="text-2xl font-extrabold text-[#0B2545] tabular-nums">{scorePct}%</span>
-                  <span className="text-[10px] font-bold text-[#0369A1]">
-                    {correctCount}/{questions.length}
+              <MotionCard hoverLift={false} className="bg-white border border-[#BAE6FD] rounded-xl p-6 text-center space-y-3 shadow-xs">
+                <div
+                  className={`w-28 h-28 rounded-full border-4 mx-auto flex flex-col items-center justify-center ${
+                    passed ? "border-[#059669] bg-[#ECFDF5]" : "border-[#DC2626] bg-[#FEF2F2]"
+                  }`}
+                >
+                  <span className={`text-3xl font-extrabold tabular-nums ${passed ? "text-[#065F46]" : "text-[#991B1B]"}`}>
+                    <CountUpNumber value={scorePct} suffix="%" />
+                  </span>
+                  {submitted && (
+                    <span className={`text-[10px] font-bold ${passed ? "text-[#059669]" : "text-[#DC2626]"}`}>
+                      {correctCount}/{questions.length}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex justify-center">
+                  <span
+                    className={`px-3.5 py-1 rounded-full text-xs font-extrabold ${
+                      passed
+                        ? "bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]"
+                        : "bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]"
+                    }`}
+                  >
+                    {passed ? "Passed ✓" : "Failed ✗"}
                   </span>
                 </div>
+
                 <h2 className="text-lg font-extrabold text-[#0B2545]">
-                  {scorePct >= 60 ? "Exam Completed Successfully" : "Review the Answers Below"}
+                  {passed ? "You Passed the Exam" : "You Did Not Pass the Exam"}
                 </h2>
                 <p className="text-xs text-[#475569]">
-                  You answered {correctCount} out of {questions.length} questions correctly.
+                  {submitted
+                    ? `You answered ${correctCount} out of ${questions.length} questions correctly. Only one attempt is allowed.`
+                    : "Your exam has already been submitted. Only one attempt is allowed."}
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={resetExam}
-                    className="px-4 py-2 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Retake Exam</span>
-                  </button>
+                <div className="flex items-center justify-center pt-2">
                   <Link
                     href="/student"
-                    className="px-5 py-2.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-extrabold transition"
+                    className="px-6 py-2.5 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-extrabold transition shadow-sm"
                   >
-                    Continue to Student Dashboard →
+                    Continue to Next Stage →
                   </Link>
                 </div>
-              </div>
+              </MotionCard>
 
-              {/* Explanations */}
-              <div className="space-y-3">
+              {/* Answers Review */}
+              <StaggerGrid className="space-y-3">
                 {questions.map((q, idx) => {
                   const picked = answers[q.id];
-                  const ok = picked === q.correctIndex;
+                  const ok = submitted ? picked === q.correctIndex : null;
                   return (
-                    <div key={q.id} className="bg-white border border-[#BAE6FD] rounded-xl p-4 space-y-2 text-xs">
+                    <MotionCard key={q.id} hoverLift={false} className="bg-white border border-[#BAE6FD] rounded-xl p-4 space-y-2 text-xs">
                       <div className="flex items-start justify-between gap-2">
                         <span className="font-bold text-[#0B2545]">
                           {idx + 1}. {q.questionEn}
                         </span>
-                        {ok ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
-                        ) : (
-                          <XCircle className="w-4 h-4 text-[#DC2626] shrink-0" />
-                        )}
+                        {ok === true && <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />}
+                        {ok === false && <XCircle className="w-4 h-4 text-[#DC2626] shrink-0" />}
                       </div>
                       <div className="text-[#475569]">
                         <strong className="text-[#059669]">Correct Answer:</strong>{" "}
@@ -136,10 +147,10 @@ export default function McqExamPage() {
                         {q.explanationEn}
                         <span className="block text-[10px] text-[#475569] mt-1">Source: {q.source}</span>
                       </div>
-                    </div>
+                    </MotionCard>
                   );
                 })}
-              </div>
+              </StaggerGrid>
             </div>
           ) : (
             /* Active Question Card */
