@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ClipboardList, Lock, Play, PlusCircle, ShieldCheck, Square } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StepGuard } from "@/components/StepGuard";
+import { AnimatedHeading, MotionCard, StaggerGrid } from "@/components/MotionPrimitives";
 import { useApp } from "@/context/AppContext";
 
 export default function AdminDashboardPage() {
@@ -17,10 +18,13 @@ export default function AdminDashboardPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-extrabold text-[#0B2545] flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#0EA5E9]" />
-              <span>{isAr ? "لوحة المسؤول — مركز إدارة الامتحانات" : "Admin Portal — Exam Control Center"}</span>
-            </h1>
+            <div className="text-xl font-extrabold text-[#0B2545] flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-[#0EA5E9] shrink-0" />
+              <AnimatedHeading
+                text={isAr ? "لوحة المسؤول — مركز إدارة الامتحانات" : "Admin Portal — Exam Control Center"}
+                className="text-xl font-extrabold text-[#0B2545]"
+              />
+            </div>
             <p className="text-xs text-[#475569] mt-0.5">
               {isAr
                 ? "فتح وغلق الامتحانات ومنح محاولات إضافية مع تسجيل كل إجراء في Audit Log."
@@ -37,7 +41,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Exam Control Cards */}
-        <div className="space-y-3">
+        <StaggerGrid className="space-y-3">
           {exams.map((ex) => {
             const badgeColor =
               ex.status === "Open"
@@ -46,9 +50,9 @@ export default function AdminDashboardPage() {
                   ? "bg-[#E0F2FE] text-[#0369A1]"
                   : "bg-[#F1F5F9] text-[#475569]";
             return (
-              <div
+              <MotionCard
                 key={ex.id}
-                className="bg-white border border-[#BAE6FD] rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="bg-white border border-[#BAE6FD] rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -104,10 +108,10 @@ export default function AdminDashboardPage() {
                     <span>Archive</span>
                   </button>
                 </div>
-              </div>
+              </MotionCard>
             );
           })}
-        </div>
+        </StaggerGrid>
       </div>
       </StepGuard>
     </AppShell>

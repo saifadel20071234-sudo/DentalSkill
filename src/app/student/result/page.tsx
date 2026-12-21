@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Award, CheckCircle2, Lock, RotateCcw, ShieldCheck, XCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StepGuard } from "@/components/StepGuard";
+import { AnimatedHeading, CountUpNumber, MotionCard, StaggerGrid } from "@/components/MotionPrimitives";
 import { useApp } from "@/context/AppContext";
 import { DEMO_STUDENT } from "@/data/mockData";
 
@@ -54,9 +55,10 @@ export default function StudentResultPage() {
                       : "Step 5 of 5 — Final Student Result"}
                 </span>
               </div>
-              <h1 className="text-2xl font-extrabold">
-                {isAr ? DEMO_STUDENT.nameAr : DEMO_STUDENT.nameEn}
-              </h1>
+              <AnimatedHeading
+                text={isAr ? DEMO_STUDENT.nameAr : DEMO_STUDENT.nameEn}
+                className="text-2xl font-extrabold"
+              />
               <p className="text-xs text-white/80">
                 {isLocked
                   ? isAr
@@ -72,7 +74,9 @@ export default function StudentResultPage() {
                 isLocked ? "border-[#EF4444]" : "border-[#38BDF8]"
               }`}
             >
-              <span className="text-3xl font-extrabold tabular-nums">{combined}%</span>
+              <span className="text-3xl font-extrabold tabular-nums">
+                <CountUpNumber value={combined} suffix="%" />
+              </span>
               <span className={`text-[10px] font-bold ${isLocked ? "text-[#FCA5A5]" : "text-[#38BDF8]"}`}>
                 {isAr ? "الإجمالي" : "Combined"}
               </span>
@@ -80,24 +84,26 @@ export default function StudentResultPage() {
           </div>
 
           {/* 3 Score Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-1.5">
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-1.5 shadow-xs">
               <div className="text-xs font-bold text-[#475569]">{isAr ? "درجة الامتحان (MCQ)" : "MCQ Exam Score"}</div>
-              <div className="text-3xl font-extrabold text-[#0B2545] tabular-nums">{mcq}%</div>
+              <div className="text-3xl font-extrabold text-[#0B2545] tabular-nums">
+                <CountUpNumber value={mcq} suffix="%" />
+              </div>
               <div className="text-[11px] font-semibold text-[#0EA5E9]">{isAr ? "الوزن التقديري: 40%" : "Estimated weight: 40%"}</div>
-            </div>
-            <div className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-1.5">
+            </MotionCard>
+            <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-1.5 shadow-xs">
               <div className="text-xs font-bold text-[#475569]">{isAr ? "متوسط الـ 3 امتحانات العملية" : "3-Exam Practical Average"}</div>
               <div className={`text-3xl font-extrabold tabular-nums ${isLocked ? "text-[#DC2626]" : "text-[#0EA5E9]"}`}>
-                {practicalAvg}%
+                <CountUpNumber value={practicalAvg} suffix="%" />
               </div>
               <div className={`text-[11px] font-semibold ${isLocked ? "text-[#DC2626]" : "text-[#059669]"}`}>
                 {isLocked
                   ? isAr ? "مغلق — أقل من 75%" : "Locked — Below 75%"
                   : isAr ? "ناجح — أعلى من أو يساوي 75%" : "Passed — ≥ 75%"}
               </div>
-            </div>
-            <div className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-1.5">
+            </MotionCard>
+            <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-5 space-y-1.5 shadow-xs">
               <div className="text-xs font-bold text-[#475569]">{isAr ? "حالة التأهيل (شرط 2.5)" : "Exam Eligibility (Min 2.5)"}</div>
               <div className={`text-2xl font-extrabold ${isEligible ? "text-[#059669]" : "text-[#DC2626]"}`}>
                 {isEligible ? (isAr ? "مؤهل ✓" : "Eligible ✓") : isAr ? "غير مؤهل" : "Ineligible"}
@@ -105,8 +111,8 @@ export default function StudentResultPage() {
               <div className="text-[11px] text-[#475569] tabular-nums">
                 {isAr ? `المعدل التراكمي: ${DEMO_STUDENT.cumulativeRate}` : `Cumulative Rate: ${DEMO_STUDENT.cumulativeRate}`}
               </div>
-            </div>
-          </div>
+            </MotionCard>
+          </StaggerGrid>
 
           {/* 3-Day Practical Exams Summary */}
           {deviceAttempts.length > 0 && (

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StepGuard } from "@/components/StepGuard";
+import { AnimatedBar, AnimatedHeading, CountUpNumber } from "@/components/MotionPrimitives";
 import { DeviceAttemptRecord, useApp } from "@/context/AppContext";
 import { DEMO_STUDENT } from "@/data/mockData";
 
@@ -179,9 +180,10 @@ export default function DeviceSimulatorPage() {
                 <span className="w-2 h-2 rounded-full bg-[#22D3EE] shadow-[0_0_10px_#22D3EE]" />
                 <span>DENTALSKILL AI • 3-DAY PRACTICAL EXAMS STUDIO</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-                {isAr ? "تقييم الـ 3 امتحانات العملية (على 3 أيام)" : "3 Practical Exams Studio (Across 3 Days)"}
-              </h1>
+              <AnimatedHeading
+                text={isAr ? "تقييم الـ 3 امتحانات العملية (على 3 أيام)" : "3 Practical Exams Studio (Across 3 Days)"}
+                className="text-2xl sm:text-3xl font-extrabold text-white"
+              />
               <p className="text-xs text-[#94A3B8]">
                 {isAr
                   ? `كل يوم امتحان مختلف بعد النحت — يُتخذ قرار النجاح أو الإغلاق بعد إتمام الـ 3 امتحانات بناءً على المتوسط العام (الحد الأدنى ${PASS_THRESHOLD}%).`
@@ -310,15 +312,10 @@ export default function DeviceSimulatorPage() {
                       <div className="text-[11px] text-[#94A3B8]">{card.sub}</div>
                     </div>
                     <span className="text-2xl font-extrabold tabular-nums" style={{ color: card.color }}>
-                      {card.val !== null ? `${card.val}%` : "—"}
+                      {card.val !== null ? <CountUpNumber value={card.val} suffix="%" /> : "—"}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-[#132844] overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{ width: `${card.val ?? 0}%`, backgroundColor: card.color }}
-                    />
-                  </div>
+                  <AnimatedBar percent={card.val ?? 0} color={card.color} trackClassName="bg-[#132844]" heightClassName="h-2" />
                 </div>
               ))}
             </div>
@@ -436,15 +433,10 @@ export default function DeviceSimulatorPage() {
                       <div className="text-[11px] text-[#94A3B8]">{card.sub}</div>
                     </div>
                     <span className="text-2xl font-extrabold tabular-nums" style={{ color: card.color }}>
-                      {card.val !== null ? `${card.val}%` : "—"}
+                      {card.val !== null ? <CountUpNumber value={card.val} suffix="%" /> : "—"}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-[#132844] overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{ width: `${card.val ?? 0}%`, backgroundColor: card.color }}
-                    />
-                  </div>
+                  <AnimatedBar percent={card.val ?? 0} color={card.color} trackClassName="bg-[#132844]" heightClassName="h-2" />
                 </div>
               ))}
             </div>

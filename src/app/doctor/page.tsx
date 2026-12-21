@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookOpenCheck, CheckCircle2, MessageSquare, RotateCcw, Stethoscope } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StepGuard } from "@/components/StepGuard";
+import { AnimatedHeading, CountUpNumber, MotionCard, StaggerGrid } from "@/components/MotionPrimitives";
 import { useApp } from "@/context/AppContext";
 
 export default function DoctorDashboardPage() {
@@ -23,10 +24,13 @@ export default function DoctorDashboardPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-extrabold text-[#0B2545] flex items-center gap-2">
-              <Stethoscope className="w-5 h-5 text-[#0EA5E9]" />
-              <span>{isAr ? "لوحة عضو هيئة التدريس — Doctor-in-the-Loop" : "Faculty Dashboard — Doctor-in-the-Loop"}</span>
-            </h1>
+            <div className="text-xl font-extrabold text-[#0B2545] flex items-center gap-2">
+              <Stethoscope className="w-5 h-5 text-[#0EA5E9] shrink-0" />
+              <AnimatedHeading
+                text={isAr ? "لوحة عضو هيئة التدريس — Doctor-in-the-Loop" : "Faculty Dashboard — Doctor-in-the-Loop"}
+                className="text-xl font-extrabold text-[#0B2545]"
+              />
+            </div>
             <p className="text-xs text-[#475569] mt-0.5">{t.common.advisory}</p>
           </div>
           <Link
@@ -39,22 +43,26 @@ export default function DoctorDashboardPage() {
         </div>
 
         {/* KPI Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          <div className="bg-white border border-[#BAE6FD] rounded-lg p-4">
+        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-4 shadow-xs">
             <div className="text-xs font-bold text-[#475569]">{isAr ? "بانتظار الاعتماد" : "Pending Sign-Offs"}</div>
-            <div className="text-3xl font-extrabold text-[#D97706] tabular-nums mt-1">{pendingCount}</div>
-          </div>
-          <div className="bg-white border border-[#BAE6FD] rounded-lg p-4">
+            <div className="text-3xl font-extrabold text-[#D97706] tabular-nums mt-1">
+              <CountUpNumber value={pendingCount} />
+            </div>
+          </MotionCard>
+          <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-4 shadow-xs">
             <div className="text-xs font-bold text-[#475569]">{isAr ? "توافق الـ AI مع القسم" : "AI–Faculty Calibration"}</div>
-            <div className="text-3xl font-extrabold text-[#059669] tabular-nums mt-1">91.4%</div>
-          </div>
-          <div className="bg-white border border-[#BAE6FD] rounded-lg p-4">
+            <div className="text-3xl font-extrabold text-[#059669] tabular-nums mt-1">
+              <CountUpNumber value={91.4} decimals={1} suffix="%" />
+            </div>
+          </MotionCard>
+          <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-4 shadow-xs">
             <div className="text-xs font-bold text-[#475569]">{isAr ? "الطلاب المؤهلون (≥ 2.5)" : "Eligible Students (≥ 2.5)"}</div>
             <div className="text-3xl font-extrabold text-[#0B2545] tabular-nums mt-1">
-              {eligibleCount} / {students.length}
+              <CountUpNumber value={eligibleCount} /> / {students.length}
             </div>
-          </div>
-        </div>
+          </MotionCard>
+        </StaggerGrid>
 
         {/* Queue + AI Inspector Side-by-Side */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">

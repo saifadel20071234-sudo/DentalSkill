@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StepGuard } from "@/components/StepGuard";
+import { AnimatedBar, AnimatedHeading, CountUpNumber, MotionCard, StaggerGrid } from "@/components/MotionPrimitives";
 import { useApp } from "@/context/AppContext";
 import { ATTEMPT_HISTORY, DEMO_STUDENT, STAGES, WRONG_ANSWERS } from "@/data/mockData";
 
@@ -36,9 +37,10 @@ export default function StudentDashboardPage() {
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B2545]">
-              {isAr ? `مرحباً ${DEMO_STUDENT.nameAr}` : `Welcome, ${DEMO_STUDENT.nameEn}`}
-            </h1>
+            <AnimatedHeading
+              text={isAr ? `مرحباً ${DEMO_STUDENT.nameAr}` : `Welcome, ${DEMO_STUDENT.nameEn}`}
+              className="text-xl sm:text-2xl font-extrabold text-[#0B2545]"
+            />
             <p className="text-xs text-[#475569] mt-0.5">
               {isAr
                 ? `${DEMO_STUDENT.universityAr} • ${DEMO_STUDENT.yearAr} • ${DEMO_STUDENT.department}`
@@ -64,50 +66,48 @@ export default function StudentDashboardPage() {
         </div>
 
         {/* 4 KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="bg-white border border-[#BAE6FD] rounded-lg p-4 space-y-2">
+        <StaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-4 space-y-2 shadow-xs">
             <div className="text-xs font-bold text-[#475569]">{t.common.cumulativeRate}</div>
             <div className="text-3xl font-extrabold text-[#0B2545] tabular-nums">
-              {DEMO_STUDENT.cumulativeRate.toFixed(2)}
+              <CountUpNumber value={DEMO_STUDENT.cumulativeRate} decimals={2} />
               <span className="text-xs font-normal text-[#64748B]"> / 4.00</span>
             </div>
-            <div className="h-2 bg-[#E0F2FE] rounded-full overflow-hidden">
-              <div className="h-full bg-[#38BDF8] rounded-full" style={{ width: `${(DEMO_STUDENT.cumulativeRate / 4) * 100}%` }} />
-            </div>
+            <AnimatedBar percent={(DEMO_STUDENT.cumulativeRate / 4) * 100} color="#38BDF8" />
             <div className={`text-[11px] font-bold ${isEligible ? "text-[#059669]" : "text-[#DC2626]"}`}>
               {isEligible ? t.common.eligible : t.common.ineligible}
             </div>
-          </div>
+          </MotionCard>
 
-          <div className="bg-white border border-[#BAE6FD] rounded-lg p-4 space-y-2">
+          <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-4 space-y-2 shadow-xs">
             <div className="text-xs font-bold text-[#475569]">{t.common.weightedGpa}</div>
             <div className="text-3xl font-extrabold text-[#0B2545] tabular-nums">
-              {DEMO_STUDENT.weightedGpa.toFixed(2)}
+              <CountUpNumber value={DEMO_STUDENT.weightedGpa} decimals={2} />
             </div>
             <div className="text-[11px] text-[#475569]">
               {isAr ? `${DEMO_STUDENT.completedExams} اختبارات مكتملة` : `${DEMO_STUDENT.completedExams} completed exams`}
             </div>
-          </div>
+          </MotionCard>
 
-          <div className="bg-white border border-[#BAE6FD] rounded-lg p-4 space-y-2">
+          <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-4 space-y-2 shadow-xs">
             <div className="text-xs font-bold text-[#475569]">{t.common.currentStage}</div>
             <div className="text-3xl font-extrabold text-[#0EA5E9]">Stage 2</div>
             <div className="text-[11px] text-[#475569]" dir="ltr">
               Maxillary First Molar
             </div>
-          </div>
+          </MotionCard>
 
-          <div className="bg-white border border-[#BAE6FD] rounded-lg p-4 space-y-2">
+          <MotionCard className="bg-white border border-[#BAE6FD] rounded-lg p-4 space-y-2 shadow-xs">
             <div className="text-xs font-bold text-[#475569]">{isAr ? "نتيجة آخر MCQ" : "Latest MCQ Score"}</div>
             <div className="text-3xl font-extrabold text-[#0B2545] tabular-nums">
-              {lastExamScore !== null ? `${lastExamScore}%` : `${DEMO_STUDENT.mcqMastery}%`}
+              <CountUpNumber value={lastExamScore !== null ? lastExamScore : DEMO_STUDENT.mcqMastery} suffix="%" />
             </div>
             <Link href="/student/wrong-answers" className="text-[11px] font-bold text-[#D97706] hover:underline inline-flex items-center gap-1">
               <AlertTriangle className="w-3 h-3" />
               <span>{isAr ? `${WRONG_ANSWERS.length} أخطاء للمراجعة` : `${WRONG_ANSWERS.length} mistakes to review`}</span>
             </Link>
-          </div>
-        </div>
+          </MotionCard>
+        </StaggerGrid>
 
         {/* Main Modular Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">

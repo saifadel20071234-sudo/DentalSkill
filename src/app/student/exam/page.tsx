@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock, RotateCcw, XCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StepGuard } from "@/components/StepGuard";
+import { AnimatedHeading } from "@/components/MotionPrimitives";
 import { useApp } from "@/context/AppContext";
 
 export default function McqExamPage() {
@@ -61,9 +62,10 @@ export default function McqExamPage() {
           {/* Top Exam Status Bar */}
           <div className="bg-white border border-[#BAE6FD] rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-base sm:text-lg font-extrabold text-[#0B2545]">
-                Dental Diagnosis Exam
-              </h1>
+              <AnimatedHeading
+                text="Dental Diagnosis Exam"
+                className="text-base sm:text-lg font-extrabold text-[#0B2545]"
+              />
               <div className="text-xs text-[#475569] mt-0.5 tabular-nums">
                 {questions.length} Questions • Question {currentIdx + 1} of {questions.length}
               </div>
