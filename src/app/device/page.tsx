@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  AlertTriangle,
   CalendarDays,
   CheckCircle2,
   CreditCard,
@@ -20,6 +20,7 @@ import { DeviceAttemptRecord, useApp } from "@/context/AppContext";
 import { DEMO_STUDENT } from "@/data/mockData";
 
 const PASS_THRESHOLD = 75;
+const RMSE_TOLERANCE_MM = 0.4;
 
 const PRACTICAL_EXAMS: {
   attempt: 1 | 2 | 3;
@@ -27,6 +28,8 @@ const PRACTICAL_EXAMS: {
   dayLabelEn: string;
   toothName: string;
   toothAr: string;
+  landmarksEn: string;
+  landmarksAr: string;
 }[] = [
   {
     attempt: 1,
@@ -34,6 +37,8 @@ const PRACTICAL_EXAMS: {
     dayLabelEn: "Day 1 — Exam 1",
     toothName: "Maxillary Central Incisor",
     toothAr: "القاطع العلوي الأوسط",
+    landmarksEn: "Cingulum • Lingual Fossa • Marginal Ridges • Incisal Edge",
+    landmarksAr: "Cingulum • Lingual Fossa • الحواف الجانبية • حافة القاطع",
   },
   {
     attempt: 2,
@@ -41,6 +46,8 @@ const PRACTICAL_EXAMS: {
     dayLabelEn: "Day 2 — Exam 2",
     toothName: "Maxillary First Premolar",
     toothAr: "الضاحك العلوي الأول",
+    landmarksEn: "Buccal/Lingual Cusps • Triangular Ridges • Central Groove",
+    landmarksAr: "الحدبتان • الحواف المثلثة • الأخدود المركزي",
   },
   {
     attempt: 3,
@@ -48,6 +55,8 @@ const PRACTICAL_EXAMS: {
     dayLabelEn: "Day 3 — Exam 3",
     toothName: "Maxillary First Molar",
     toothAr: "الضرس العلوي الأول",
+    landmarksEn: "4 Cusps • Cusp of Carabelli • Oblique Ridge • 3 Roots",
+    landmarksAr: "الـ 4 حدبات • Cusp of Carabelli • Oblique Ridge • 3 جذور",
   },
 ];
 
@@ -57,6 +66,11 @@ function buildSimulatedExam(
 ): DeviceAttemptRecord {
   if (outcome === "pass") {
     const score = examMeta.attempt === 1 ? 82 : examMeta.attempt === 2 ? 78 : 85;
+    const dimensions = Math.min(96, score + 4);
+    const landmarks = Math.max(75, score - 2);
+    const occlusion = score;
+    const surface = Math.min(95, score + 5);
+    const rmseMm = examMeta.attempt === 1 ? 0.28 : examMeta.attempt === 2 ? 0.34 : 0.24;
     return {
       attempt: examMeta.attempt,
       dayLabelAr: examMeta.dayLabelAr,
@@ -65,28 +79,30 @@ function buildSimulatedExam(
       threshold: PASS_THRESHOLD,
       score,
       passed: true,
-      shape: Math.min(96, score + 4),
-      cusp: Math.max(70, score - 2),
-      surface: Math.min(95, score + 3),
-      occlusion: score,
-      tipAr: `تم تسجيل نتيجة ${examMeta.dayLabelAr} (${score}%) بنجاح فوق حد النجاح (${PASS_THRESHOLD}%).`,
-      tipEn: `Recorded ${examMeta.dayLabelEn} (${score}%) above the ${PASS_THRESHOLD}% target.`,
+      shape: dimensions,
+      cusp: landmarks,
+      occlusion,
+      surface,
+      rmseMm,
+      tipAr: `تم تسجيل نتيجة ${examMeta.dayLabelAr} (${score}%) بنجاح — RMSE: ${rmseMm} mm ضمن هامش السماح (±${RMSE_TOLERANCE_MM.toFixed(2)} mm).`,
+      tipEn: `Recorded ${examMeta.dayLabelEn} (${score}%) — RMSE ${rmseMm} mm within ±${RMSE_TOLERANCE_MM.toFixed(2)} mm tolerance.`,
     };
   }
 
   const score = examMeta.attempt === 1 ? 66 : examMeta.attempt === 2 ? 64 : 62;
+  const rmseMm = examMeta.attempt === 1 ? 0.58 : examMeta.attempt === 2 ? 0.62 : 0.67;
   const tips = {
     1: {
-      ar: "حافة القاطع (Incisal Edge) تحتاج توازناً أدق مقارنة بالنموذج المرجعي.",
-      en: "Incisal edge alignment needs finer symmetry against the 3D reference.",
+      ar: "حافة القاطع (Incisal Edge) تحتاج توازناً أدق مقارنة بالنموذج المرجعي (RMSE أعلى من 0.40 mm).",
+      en: "Incisal edge alignment deviates beyond the ±0.40 mm 3D reference tolerance.",
     },
     2: {
       ar: "الفارق بين الحدبة الشدقية واللسانية أقل من المطلوب في الضاحك الأول.",
-      en: "Height difference between buccal and lingual cusps is below reference.",
+      en: "Height difference between buccal and lingual cusps falls outside reference tolerance.",
     },
     3: {
       ar: "الحدبة الـ Mesiolingual وعمق الأخدود المركزي يحتاجان دقة أعلى في الضرس الأول.",
-      en: "Mesiolingual cusp and Central Groove depth require sharper definition.",
+      en: "Mesiolingual cusp and Central Groove depth require sharper anatomical definition.",
     },
   }[examMeta.attempt];
 
@@ -98,13 +114,21 @@ function buildSimulatedExam(
     threshold: PASS_THRESHOLD,
     score,
     passed: false,
-    shape: score + 5,
-    cusp: score - 5,
-    surface: score + 3,
+    shape: score + 6,
+    cusp: score - 6,
     occlusion: score - 2,
+    surface: score + 4,
+    rmseMm,
     tipAr: tips.ar,
     tipEn: tips.en,
   };
+}
+
+function barColor(val: number | null, fallback: string) {
+  if (val === null) return fallback;
+  if (val >= 75) return "#34D399";
+  if (val >= 65) return "#FBBF24";
+  return "#F87171";
 }
 
 export default function DeviceSimulatorPage() {
@@ -117,6 +141,7 @@ export default function DeviceSimulatorPage() {
     resetDeviceAttempts,
   } = useApp();
   const isAr = locale === "ar";
+  const reduce = useReducedMotion();
 
   const [scanning, setScanning] = useState(false);
   const [simOutcome, setSimOutcome] = useState<"pass" | "fail">("pass");
@@ -125,7 +150,6 @@ export default function DeviceSimulatorPage() {
   const [confirmedStart, setConfirmedStart] = useState(false);
 
   useEffect(() => {
-    // Only auto-skip confirmation when the student has already finished all 3 exams
     if (deviceAttempts.length >= 3) {
       setConfirmedStart(true);
     }
@@ -161,12 +185,43 @@ export default function DeviceSimulatorPage() {
     setSimOutcome("pass");
   };
 
-  const kpiCards = {
-    shape: activeResult?.shape ?? null,
-    cusp: activeResult?.cusp ?? null,
-    surface: activeResult?.surface ?? null,
-    occlusion: activeResult?.occlusion ?? null,
-  };
+  const criteriaList = [
+    {
+      key: "dimensions",
+      label: "Dimensions & CEJ",
+      sub: isAr ? "الأبعاد وخط العنق (25%)" : "Proportions & Cervical Line (25%)",
+      val: activeResult?.shape ?? null,
+      fallback: "#38BDF8",
+      weight: 25,
+    },
+    {
+      key: "landmarks",
+      label: "Anatomical Landmarks",
+      sub: isAr ? "المعالم التشريحية (35%)" : "Tooth-Specific Landmarks (35%)",
+      val: activeResult?.cusp ?? null,
+      fallback: "#FBBF24",
+      weight: 35,
+    },
+    {
+      key: "occlusion",
+      label: "Occlusion & Alignment",
+      sub: isAr ? "الإطباق والمحاذاة (25%)" : "Contacts & Alignment (25%)",
+      val: activeResult?.occlusion ?? null,
+      fallback: "#22D3EE",
+      weight: 25,
+    },
+    {
+      key: "surface",
+      label: "Surface Finish",
+      sub: isAr ? "نعومة وتشطيب السطح (15%)" : "Polish & Smoothness (15%)",
+      val: activeResult?.surface ?? null,
+      fallback: "#34D399",
+      weight: 15,
+    },
+  ];
+
+  const activeRmse = activeResult?.rmseMm ?? null;
+  const rmseOk = activeRmse !== null ? activeRmse <= RMSE_TOLERANCE_MM : null;
 
   return (
     <AppShell>
@@ -228,10 +283,10 @@ export default function DeviceSimulatorPage() {
           </div>
         ) : (
         <div
-          className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] text-white shadow-2xl min-h-[calc(100vh-145px)] flex flex-col justify-between p-4 sm:p-8"
+          className="relative overflow-hidden rounded-2xl border border-[#1E3A5F] text-white shadow-2xl min-h-[calc(100vh-145px)] flex flex-col justify-between p-4 sm:p-8 space-y-5"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 42%, rgba(14,165,233,0.28), rgba(7,17,31,0) 58%), linear-gradient(180deg, #06101E 0%, #091B33 52%, #040B15 100%)",
+              "radial-gradient(ellipse at 50% 38%, rgba(14,165,233,0.28), rgba(7,17,31,0) 58%), linear-gradient(180deg, #06101E 0%, #091B33 52%, #040B15 100%)",
           }}
         >
           {/* Top Studio Header */}
@@ -239,7 +294,7 @@ export default function DeviceSimulatorPage() {
             <div className="space-y-1">
               <div className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-wide text-[#38BDF8]" dir="ltr">
                 <span className="w-2 h-2 rounded-full bg-[#22D3EE] shadow-[0_0_10px_#22D3EE]" />
-                <span>DENTALSKILL AI • 3-DAY PRACTICAL EXAMS STUDIO</span>
+                <span>DENTALSKILL AI • WHEELER&apos;S 3D EVALUATION STUDIO</span>
               </div>
               <AnimatedHeading
                 text={isAr ? "تقييم الـ 3 امتحانات العملية (على 3 أيام)" : "3 Practical Exams Studio (Across 3 Days)"}
@@ -247,8 +302,8 @@ export default function DeviceSimulatorPage() {
               />
               <p className="text-xs text-[#94A3B8]">
                 {isAr
-                  ? `كل يوم امتحان مختلف بعد النحت — يُتخذ قرار النجاح أو الإغلاق بعد إتمام الـ 3 امتحانات بناءً على المتوسط العام (الحد الأدنى ${PASS_THRESHOLD}%).`
-                  : `Each day evaluates a different carved tooth — final pass/lock decision is based on the 3-exam average (min ${PASS_THRESHOLD}%).`}
+                  ? `فحص رقمي وفق معايير Wheeler's وهامش سماح ±${RMSE_TOLERANCE_MM.toFixed(2)} mm — القرار النهائي بالمتوسط العام (≥ ${PASS_THRESHOLD}%).`
+                  : `3D evaluation based on Wheeler's criteria & ±${RMSE_TOLERANCE_MM.toFixed(2)} mm RMSE tolerance — final decision by average (≥ ${PASS_THRESHOLD}%).`}
               </p>
             </div>
 
@@ -292,9 +347,9 @@ export default function DeviceSimulatorPage() {
             </div>
           </div>
 
-          {/* Inline Student Card Strip (toggleable) */}
+          {/* Inline Student Card Strip */}
           {showCardModal && (
-            <div className="relative z-10 mt-4 p-4 rounded-xl bg-[#0B192E]/90 border border-[#22D3EE]/40 backdrop-blur grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="relative z-10 p-4 rounded-xl bg-[#0B192E]/90 border border-[#22D3EE]/40 backdrop-blur grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <div className="text-[#94A3B8]">{isAr ? "اسم الطالب" : "Student Name"}</div>
                 <div className="font-extrabold text-white mt-0.5">
@@ -317,7 +372,7 @@ export default function DeviceSimulatorPage() {
           {/* Status Banner */}
           {activeResult && (
             <div
-              className={`relative z-10 mt-5 px-4 py-3 rounded-xl border backdrop-blur flex flex-wrap items-center justify-between gap-3 ${
+              className={`relative z-10 px-4 py-3 rounded-xl border backdrop-blur flex flex-wrap items-center justify-between gap-3 ${
                 isFinished && deviceStatus === "passed"
                   ? "bg-[#064E3B]/75 border-[#10B981] text-[#D1FAE5]"
                   : isFinished && deviceStatus === "locked"
@@ -336,8 +391,8 @@ export default function DeviceSimulatorPage() {
                 <span>
                   {isFinished && deviceStatus === "passed"
                     ? isAr
-                      ? `القرار النهائي: ناجح عملي! المتوسط العام للـ 3 امتحانات ${avgScore}% (الحد الأدنى ${PASS_THRESHOLD}%)`
-                      : `Final Decision: Passed Practical! 3-Exam Average is ${avgScore}% (Min ${PASS_THRESHOLD}%)`
+                      ? `القرار النهائي: ناجح عملي! المتوسط العام للـ 3 امتحانات ${avgScore}% (≥ ${PASS_THRESHOLD}%)`
+                      : `Final Decision: Passed Practical! 3-Exam Average is ${avgScore}% (≥ ${PASS_THRESHOLD}%)`
                     : isFinished && deviceStatus === "locked"
                       ? isAr
                         ? `القرار النهائي: تم إغلاق العملي — المتوسط العام ${avgScore}% أقل من ${PASS_THRESHOLD}%. تواصل مع الدكتور أو الأدمن.`
@@ -353,38 +408,43 @@ export default function DeviceSimulatorPage() {
             </div>
           )}
 
-          {/* Center Holographic Stage + Floating Glass KPI Cards */}
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center my-5 lg:my-8 flex-1">
-            {/* Start Side KPI Cards */}
+          {/* Center Holographic Stage + 4 Scientific Criteria Cards */}
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center my-3 flex-1">
+            {/* Start Side Criteria Cards */}
             <div className="lg:col-span-3 space-y-4 order-2 lg:order-1">
-              {[
-                { label: "Shape", sub: isAr ? "الشكل العام" : "Proportions", val: kpiCards.shape, color: "#38BDF8" },
-                { label: "Cusp", sub: isAr ? "دقة الحدبات" : "Cusp Definition", val: kpiCards.cusp, color: "#FBBF24" },
-              ].map((card) => (
+              {criteriaList.slice(0, 2).map((card) => (
                 <div
-                  key={card.label}
+                  key={card.key}
                   className="p-5 rounded-2xl bg-[#0B192E]/75 backdrop-blur-md border border-[#1E3A5F] shadow-xl space-y-2.5"
                 >
-                  <div className="flex items-center justify-between">
-                    <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
                       <div className="text-xs font-extrabold text-white" dir="ltr">
                         {card.label}
                       </div>
                       <div className="text-[11px] text-[#94A3B8]">{card.sub}</div>
                     </div>
-                    <span className="text-2xl font-extrabold tabular-nums" style={{ color: card.color }}>
+                    <span
+                      className="text-2xl font-extrabold tabular-nums shrink-0"
+                      style={{ color: barColor(card.val, card.fallback) }}
+                    >
                       {card.val !== null ? <CountUpNumber value={card.val} suffix="%" /> : "—"}
                     </span>
                   </div>
-                  <AnimatedBar percent={card.val ?? 0} color={card.color} trackClassName="bg-[#132844]" heightClassName="h-2" />
+                  <AnimatedBar
+                    percent={card.val ?? 0}
+                    color={barColor(card.val, card.fallback)}
+                    trackClassName="bg-[#132844]"
+                    heightClassName="h-2"
+                  />
                 </div>
               ))}
             </div>
 
             {/* Central Holographic Ring + Laser Scanner Beam */}
-            <div className="lg:col-span-6 flex flex-col items-center justify-center order-1 lg:order-2 space-y-4">
+            <div className="lg:col-span-6 flex flex-col items-center justify-center order-1 lg:order-2 space-y-3.5">
               <div
-                className={`relative w-60 h-60 sm:w-80 sm:h-80 rounded-full flex items-center justify-center overflow-hidden transition-all duration-500 ${
+                className={`relative w-60 h-60 sm:w-[304px] sm:h-[304px] rounded-full flex items-center justify-center overflow-hidden transition-all duration-500 ${
                   isFinished && deviceStatus === "passed"
                     ? "border-2 border-dashed border-[#10B981]/70 shadow-[0_0_80px_rgba(16,185,129,0.28),inset_0_0_50px_rgba(16,185,129,0.16)]"
                     : isFinished && deviceStatus === "locked"
@@ -430,7 +490,7 @@ export default function DeviceSimulatorPage() {
 
                 <svg
                   viewBox="0 0 80 80"
-                  className={`relative z-10 w-36 h-36 sm:w-52 sm:h-52 fill-none transition-transform duration-500 ${
+                  className={`relative z-10 w-36 h-36 sm:w-48 sm:h-48 fill-none transition-transform duration-500 ${
                     scanning
                       ? "stroke-[#22D3EE] scale-105 drop-shadow-[0_0_26px_rgba(34,211,238,0.75)]"
                       : isFinished && deviceStatus === "passed"
@@ -459,47 +519,140 @@ export default function DeviceSimulatorPage() {
                 </div>
               </div>
 
-              <div className="text-center space-y-1">
+              <div className="text-center space-y-1.5">
                 <div className="text-xs font-extrabold text-[#38BDF8]" dir="ltr">
                   {isFinished
                     ? "All 3 Practical Exams Evaluated"
-                    : `${currentExam.toothName} — Post-Carving Scan`}
+                    : `${currentExam.toothName} — ${isAr ? currentExam.toothAr : "Post-Carving Scan"}`}
                 </div>
-                <div className="text-[11px] text-[#94A3B8] inline-flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#22D3EE]" />
-                  <span>
-                    {isFinished
-                      ? isAr ? "القرار النهائي بناءً على متوسط الـ 3 نتائج" : "Final decision based on 3-exam average"
-                      : isAr ? `${currentExam.toothAr} • تقييم AI استرشادي` : "Advisory AI Score — Doctor Oversight"}
+                {!isFinished && (
+                  <div className="text-[11px] text-[#BAE6FD]/80">
+                    {isAr ? currentExam.landmarksAr : currentExam.landmarksEn}
+                  </div>
+                )}
+                {/* RMSE 3D Surface Deviation Badge */}
+                <div className="flex items-center justify-center gap-2 flex-wrap pt-0.5">
+                  <span
+                    dir="ltr"
+                    className={`px-3 py-1 rounded-full text-[11px] font-extrabold border tabular-nums ${
+                      activeRmse === null
+                        ? "bg-[#0B192E]/80 border-[#1E3A5F] text-[#94A3B8]"
+                        : rmseOk
+                          ? "bg-[#064E3B]/75 border-[#10B981] text-[#34D399]"
+                          : "bg-[#450A0A]/80 border-[#EF4444] text-[#FCA5A5]"
+                    }`}
+                  >
+                    {activeRmse !== null
+                      ? `RMSE: ${activeRmse.toFixed(2)} mm (${rmseOk ? "≤" : ">"} ±${RMSE_TOLERANCE_MM.toFixed(2)} mm)`
+                      : `RMSE Tolerance: ±${RMSE_TOLERANCE_MM.toFixed(2)} mm`}
+                  </span>
+                  <span className="text-[11px] text-[#94A3B8] inline-flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#22D3EE]" />
+                    <span>{isAr ? "تقييم AI استرشادي" : "Advisory AI Score"}</span>
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* End Side KPI Cards */}
+            {/* End Side Criteria Cards */}
             <div className="lg:col-span-3 space-y-4 order-3">
-              {[
-                { label: "Surface", sub: isAr ? "نعومة السطح" : "Surface Quality", val: kpiCards.surface, color: "#34D399" },
-                { label: "Occlusion", sub: isAr ? "تطابق الإطباق" : "Alignment", val: kpiCards.occlusion, color: "#22D3EE" },
-              ].map((card) => (
+              {criteriaList.slice(2, 4).map((card) => (
                 <div
-                  key={card.label}
+                  key={card.key}
                   className="p-5 rounded-2xl bg-[#0B192E]/75 backdrop-blur-md border border-[#1E3A5F] shadow-xl space-y-2.5"
                 >
-                  <div className="flex items-center justify-between">
-                    <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
                       <div className="text-xs font-extrabold text-white" dir="ltr">
                         {card.label}
                       </div>
                       <div className="text-[11px] text-[#94A3B8]">{card.sub}</div>
                     </div>
-                    <span className="text-2xl font-extrabold tabular-nums" style={{ color: card.color }}>
+                    <span
+                      className="text-2xl font-extrabold tabular-nums shrink-0"
+                      style={{ color: barColor(card.val, card.fallback) }}
+                    >
                       {card.val !== null ? <CountUpNumber value={card.val} suffix="%" /> : "—"}
                     </span>
                   </div>
-                  <AnimatedBar percent={card.val ?? 0} color={card.color} trackClassName="bg-[#132844]" heightClassName="h-2" />
+                  <AnimatedBar
+                    percent={card.val ?? 0}
+                    color={barColor(card.val, card.fallback)}
+                    trackClassName="bg-[#132844]"
+                    heightClassName="h-2"
+                  />
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Animated Vertical Bar Chart Panel for Evaluation Percentages */}
+          <div className="relative z-10 rounded-2xl bg-[#0B192E]/85 backdrop-blur-md border border-[#1E3A5F] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold text-white">
+                  {isAr
+                    ? "الرسم البياني لنسب التقييم لكل معيار (Bar Chart)"
+                    : "Evaluation Criteria Breakdown (Bar Chart)"}
+                </h2>
+                <p className="text-[11px] text-[#94A3B8]">
+                  {isAr
+                    ? `خط النجاح المرجعي عند ${PASS_THRESHOLD}% لكل معيار — تظهر النسب فور انتهاء الفحص.`
+                    : `Passing reference line at ${PASS_THRESHOLD}% — bars animate after each scan.`}
+                </p>
+              </div>
+              {activeResult && (
+                <span className="px-3 py-1 rounded-full bg-[#133563] border border-[#22D3EE]/40 text-xs font-extrabold text-[#22D3EE] tabular-nums">
+                  {isAr ? `النتيجة: ${activeResult.score}%` : `Overall: ${activeResult.score}%`}
+                </span>
+              )}
+            </div>
+
+            <div className="relative pt-5 pb-1">
+              {/* 75% Reference Line */}
+              <div
+                className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[#38BDF8]/55 z-10"
+                style={{ bottom: `calc(28px + 144px * ${PASS_THRESHOLD / 100})` }}
+              >
+                <span className="absolute -top-4 end-1 px-1.5 py-0.5 rounded bg-[#0A192F] text-[10px] font-extrabold text-[#38BDF8] tabular-nums">
+                  {PASS_THRESHOLD}%
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-end">
+                {criteriaList.map((c, idx) => {
+                  const pct = c.val ?? 0;
+                  const fill = barColor(c.val, c.fallback);
+                  return (
+                    <div key={c.key} className="flex flex-col items-center gap-2">
+                      <span
+                        className="text-xs font-extrabold tabular-nums"
+                        style={{ color: c.val !== null ? fill : "#64748B" }}
+                      >
+                        {c.val !== null ? <CountUpNumber value={pct} suffix="%" /> : "—"}
+                      </span>
+                      <div className="w-full max-w-[92px] h-[144px] rounded-t-xl bg-[#07111F] border border-[#1E3A5F] flex items-end overflow-hidden p-1">
+                        <motion.div
+                          initial={reduce ? false : { scaleY: 0 }}
+                          animate={{ scaleY: pct / 100 }}
+                          transition={
+                            reduce
+                              ? { duration: 0 }
+                              : { duration: 0.65, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }
+                          }
+                          style={{ backgroundColor: fill, transformOrigin: "bottom" }}
+                          className="w-full h-full rounded-t-lg"
+                        />
+                      </div>
+                      <div className="text-center leading-tight">
+                        <div className="text-[11px] font-extrabold text-[#E2E8F0]" dir="ltr">
+                          {c.label}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 

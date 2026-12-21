@@ -29,6 +29,7 @@ export interface DeviceAttemptRecord {
   cusp: number;
   surface: number;
   occlusion: number;
+  rmseMm?: number;
   tipAr: string;
   tipEn: string;
 }
